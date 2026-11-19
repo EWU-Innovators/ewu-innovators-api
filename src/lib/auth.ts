@@ -6,4 +6,17 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
+  advanced: {
+    database: {
+      generateId: 'uuid',
+    },
+  },
+  user: {
+    additionalFields: {
+      roleId: {
+        type: 'string',
+        required: true,
+      },
+    },
+  },
 });
