@@ -4,18 +4,23 @@ import { AppService } from './app.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { auth } from './lib/auth.js';
+import { UserModule } from './modules/user/user.module.js';
+import { PrismaModule } from './modules/prisma/prisma.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     AuthModule.forRoot({
       auth,
+      // disableGlobalAuthGuard: true,
       bodyParser: {
         json: { limit: '2mb' },
         urlencoded: { limit: '2mb', extended: true },
         rawBody: true,
       },
     }),
+    UserModule,
+    PrismaModule,
   ],
   controllers: [AppController],
   providers: [AppService],
