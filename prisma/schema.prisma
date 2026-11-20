@@ -114,7 +114,7 @@ model Verification {
 model Profile {
   id          String   @id @default(uuid())
   fullName    String
-  slug        String   @unique
+  username    String   @unique
   studentId   String?
   designation String?
   bio         String?  @db.Text
