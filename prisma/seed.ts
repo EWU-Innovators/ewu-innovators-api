@@ -1,15 +1,10 @@
 import { prisma } from '../src/lib/prisma.js';
 
 async function main() {
-  const createRoles = await prisma.role.createMany({
-    data: [
-      {
-        name: 'ADMIN',
-      },
-      {
-        name: 'SUPER_ADMIN',
-      },
-    ],
+  const createRoles = await prisma.role.create({
+    data: {
+      name: 'MEMBER',
+    },
   });
   console.log(createRoles);
 }

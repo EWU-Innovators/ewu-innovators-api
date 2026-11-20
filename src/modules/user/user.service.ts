@@ -1,23 +1,44 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RoleService } from '../role/role.service.js';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly roleService: RoleService,
+  ) {}
 
   async findAll() {
-    const result = await this.prisma.user.findMany({});
-
-    if (result.length === 0) {
-      throw new NotFoundException('No users registered yet');
-    }
+    const result = await this.prisma.user.findMany({
+      include: {
+        role: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
     return result;
   }
 
-  async findById(id: string) {
+  async findById(userId: string) {
     const result = await this.prisma.user.findUnique({
       where: {
-        id,
+        id: userId,
+      },
+      include: {
+        role: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
 
@@ -27,4 +48,81 @@ export class UserService {
 
     return result;
   }
+
+  async getUserRole(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      include: {
+        role: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user?.role?.name;
+  }
+
+  async updateUserRole(
+    targetUserId: string,
+    newRoleName: string,
+    currentUserId: string,
+  ) {
+    const updateRole = await this.roleService.findRoleByName(newRoleName);
+    const currentUserRole = await this.getUserRole(currentUserId);
+    const targetUserRole = await this.getUserRole(targetUserId);
+
+    if (targetUserId === currentUserId) {
+      throw new ForbiddenException("You can't change your own role");
+    }
+
+    if (
+      currentUserRole === 'ADMIN' &&
+      (targetUserRole === 'ADMIN' || targetUserRole === 'SUPER_ADMIN')
+    ) {
+      throw new ForbiddenException(
+        "You don't have permission to change Super Admin or another Admin's role",
+      );
+    }
+
+    if (
+      currentUserRole === 'ADMIN' &&
+      (newRoleName === 'ADMIN' || newRoleName === 'SUPER_ADMIN')
+    ) {
+      throw new ForbiddenException(
+        "You don't have permission to assign Super Admin or Admin role",
+      );
+    }
+
+    if (newRoleName === targetUserRole) {
+      throw new ConflictException(`The user is already ${targetUserRole}`);
+    }
+
+    return this.prisma.user.update({
+      where: {
+        id: targetUserId,
+      },
+      data: {
+        roleId: updateRole.id,
+      },
+      include: {
+        role: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
+  }
+
+  // async deleteUser(userId: string) {
+  //   const user = await this.findById(userId);
+  // }
 }
