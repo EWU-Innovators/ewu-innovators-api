@@ -50,4 +50,15 @@ export class UserController {
       currentUserId,
     );
   }
+
+  @Delete(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  deleteUser(
+    @Param('id') targetUserId: string,
+    @Session() session: UserSession,
+  ) {
+    const currentUserId = session?.user?.id;
+    return this.userService.deleteUser(targetUserId, currentUserId);
+  }
 }

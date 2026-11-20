@@ -122,7 +122,27 @@ export class UserService {
     });
   }
 
-  // async deleteUser(userId: string) {
-  //   const user = await this.findById(userId);
-  // }
+  async deleteUser(targetUserId: string, currentUserId: string) {
+    const targetUserRole = await this.getUserRole(targetUserId);
+    const currentUserRole = await this.getUserRole(currentUserId);
+
+    if (targetUserId === currentUserId) {
+      throw new ForbiddenException("You can't delete your own existence");
+    }
+
+    if (
+      currentUserRole === 'ADMIN' &&
+      (targetUserRole === 'SUPER_ADMIN' || targetUserRole === 'ADMIN')
+    ) {
+      throw new ForbiddenException(
+        "You cant' delete Super Admin or Another Admin",
+      );
+    }
+
+    return this.prisma.user.delete({
+      where: {
+        id: targetUserId,
+      },
+    });
+  }
 }
