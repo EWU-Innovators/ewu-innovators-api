@@ -6,13 +6,14 @@ import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { auth } from './lib/auth.js';
 import { UserModule } from './modules/user/user.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
+import { RoleModule } from './modules/role/role.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     AuthModule.forRoot({
       auth,
-      // disableGlobalAuthGuard: true,
+      disableGlobalAuthGuard: true,
       bodyParser: {
         json: { limit: '2mb' },
         urlencoded: { limit: '2mb', extended: true },
@@ -21,6 +22,7 @@ import { PrismaModule } from './modules/prisma/prisma.module.js';
     }),
     UserModule,
     PrismaModule,
+    RoleModule,
   ],
   controllers: [AppController],
   providers: [AppService],

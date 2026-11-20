@@ -8,6 +8,7 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
+
   advanced: {
     database: {
       generateId: 'uuid',
@@ -25,8 +26,8 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const defaultRole = await prisma.role.findFirst({
-            where: { name: 'ADMIN' },
+          const defaultRole = await prisma.role.findUnique({
+            where: { name: 'MEMBER' },
           });
 
           if (!user.roleId && defaultRole) {
