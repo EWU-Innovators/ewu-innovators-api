@@ -7,6 +7,9 @@ import { auth } from './lib/auth.js';
 import { UserModule } from './modules/user/user.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
 import { RoleModule } from './modules/role/role.module.js';
+import { ProfileService } from './modules/profile/profile.service.js';
+import { ProfileModule } from './modules/profile/profile.module.js';
+import { PostModule } from './modules/post/post.module.js';
 
 @Module({
   imports: [
@@ -23,8 +26,10 @@ import { RoleModule } from './modules/role/role.module.js';
     UserModule,
     PrismaModule,
     RoleModule,
+    ProfileModule,
+    PostModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, ProfileService],
 })
 export class AppModule {}

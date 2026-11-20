@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { prisma } from './prisma.js';
+import slug from 'slug';
 
 export const auth = betterAuth({
   appName: 'EWU Innovators',
@@ -39,6 +40,19 @@ export const auth = betterAuth({
             };
           }
           return { data: user };
+        },
+        after: async (user) => {
+          const baseSlug = slug(user.name);
+          const uniqueSlug = `${baseSlug}-${Math.random().toString(36).substring(2, 6)}`;
+
+          await prisma.profile.create({
+            data: {
+              userId: user.id,
+              fullName: user.name,
+              username: uniqueSlug,
+              isPublic: true,
+            },
+          });
         },
       },
     },
