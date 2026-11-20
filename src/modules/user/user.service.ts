@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -7,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoleService } from '../role/role.service.js';
+import { type AccountStatus } from '../../generated/prisma/enums.js';
 
 @Injectable()
 export class UserService {
@@ -50,24 +50,15 @@ export class UserService {
   }
 
   async getUserRole(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: {
-        id: userId,
-      },
-      include: {
-        role: {
-          select: {
-            name: true,
-          },
-        },
-      },
-    });
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+    const user = await this.findById(userId);
 
     return user?.role?.name;
+  }
+
+  async getUserStatus(userId: string) {
+    const user = await this.findById(userId);
+
+    return user?.status;
   }
 
   async updateUserRole(
@@ -118,6 +109,42 @@ export class UserService {
             name: true,
           },
         },
+      },
+    });
+  }
+
+  async activateOrSuspendUser(
+    targetUserId: string,
+    currentUserId: string,
+    newStatus: AccountStatus,
+  ) {
+    const targetUserStatus = await this.getUserStatus(targetUserId);
+    const targetUserRole = await this.getUserRole(targetUserId);
+    const currentUserRole = await this.getUserRole(currentUserId);
+
+    if (targetUserId === currentUserId) {
+      throw new ForbiddenException("You can't activate or suspend yourself");
+    }
+
+    if (newStatus === targetUserStatus) {
+      throw new ConflictException(`User is already ${targetUserStatus}`);
+    }
+
+    if (
+      currentUserRole === 'ADMIN' &&
+      (targetUserRole === 'SUPER_ADMIN' || targetUserRole === 'ADMIN')
+    ) {
+      throw new ForbiddenException(
+        "You can't activate or suspend Super Admin or another Admin",
+      );
+    }
+
+    return this.prisma.user.update({
+      where: {
+        id: targetUserId,
+      },
+      data: {
+        status: newStatus,
       },
     });
   }
