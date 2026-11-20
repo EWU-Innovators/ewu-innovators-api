@@ -15,7 +15,12 @@ import {
 } from '@thallesp/nestjs-better-auth';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
-import { type ChangeUserDto, changeUserRoleShcema } from './user.validation.js';
+import {
+  type ChangeUserRoleDto,
+  changeUserRoleShcema,
+  type ChangeUserStatusDto,
+  changeUserStatusSchema,
+} from './user.validation.js';
 
 @Controller('users')
 export class UserController {
@@ -41,13 +46,29 @@ export class UserController {
   updateAnyUserRole(
     @Param('id') targetUserId: string,
     @Session() session: UserSession,
-    @Body({ schema: changeUserRoleShcema }) body: ChangeUserDto,
+    @Body({ schema: changeUserRoleShcema }) body: ChangeUserRoleDto,
   ) {
     const currentUserId = session?.user?.id;
     return this.userService.updateUserRole(
       targetUserId,
       body.role,
       currentUserId,
+    );
+  }
+
+  @Patch('status/:id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  activateOrSuspendUser(
+    @Param('id') targetUserId: string,
+    @Session() session: UserSession,
+    @Body({ schema: changeUserStatusSchema }) body: ChangeUserStatusDto,
+  ) {
+    const currentUserId = session?.user?.id;
+    return this.userService.activateOrSuspendUser(
+      targetUserId,
+      currentUserId,
+      body.status,
     );
   }
 
