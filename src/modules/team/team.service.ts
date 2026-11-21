@@ -96,4 +96,14 @@ export class TeamService {
       },
     });
   }
+
+  async deleteTeam(teamId: string) {
+    await this.findById(teamId);
+
+    return this.prisma.team.delete({
+      where: {
+        id: teamId,
+      },
+    });
+  }
 }

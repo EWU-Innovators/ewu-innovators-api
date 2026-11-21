@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -44,5 +45,10 @@ export class TeamController {
     @Param('id') id: string,
   ) {
     return this.teamService.edit(id, payload);
+  }
+  @Delete(':id')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  deleteTeam(@Param('id') id: string) {
+    return this.teamService.deleteTeam(id);
   }
 }
