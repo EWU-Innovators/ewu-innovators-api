@@ -15,4 +15,11 @@ export const createTeamSchema = z
   })
   .strict();
 
+export const updateTeamSchema = createTeamSchema
+  .extend({
+    isActive: z.boolean(),
+  })
+  .partial();
+
 export type CreateTeamDto = z.infer<typeof createTeamSchema>;
+export type UpdateTeamDto = z.infer<typeof updateTeamSchema>;

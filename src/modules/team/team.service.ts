@@ -1,7 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import slug from 'slug';
-import { type CreateTeamDto } from './team.validation.js';
+import { UpdateTeamDto, type CreateTeamDto } from './team.validation.js';
 
 @Injectable()
 export class TeamService {
@@ -14,6 +18,22 @@ export class TeamService {
         memberships: true,
       },
     });
+  }
+
+  async findById(id: string) {
+    const team = await this.prisma.team.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        achievements: true,
+        memberships: true,
+      },
+    });
+    if (!team) {
+      throw new NotFoundException('Team not found');
+    }
+    return team;
   }
 
   async findBySlug(slug: string) {
@@ -29,6 +49,7 @@ export class TeamService {
     if (!team) {
       throw new NotFoundException('Team not found');
     }
+    return team;
   }
 
   async create(payload: CreateTeamDto) {
@@ -38,8 +59,40 @@ export class TeamService {
       data: {
         name: payload.name,
         slug: baseSlug,
-        coverImage: payload.coverImage,
         description: payload.description,
+        coverImage: payload.coverImage,
+      },
+    });
+  }
+
+  async edit(teamId: string, payload: UpdateTeamDto) {
+    const { slug: previousSlug } = await this.findById(teamId);
+
+    let baseSlug;
+    if (payload.name) {
+      baseSlug = slug(payload.name);
+    }
+
+    if (baseSlug !== previousSlug) {
+      const existingTeam = await this.prisma.team.findUnique({
+        where: { slug: baseSlug },
+      });
+      if (existingTeam) {
+        throw new ConflictException(
+          'A team with this name or slug already exists',
+        );
+      }
+    }
+
+    return await this.prisma.team.update({
+      where: {
+        id: teamId,
+      },
+      data: {
+        name: payload.name,
+        slug: baseSlug,
+        description: payload.description,
+        coverImage: payload.coverImage,
       },
     });
   }

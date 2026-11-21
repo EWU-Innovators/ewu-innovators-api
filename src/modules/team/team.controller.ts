@@ -1,9 +1,21 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { TeamService } from './team.service.js';
-import { type CreateTeamDto, createTeamSchema } from './team.validation.js';
+import {
+  type CreateTeamDto,
+  createTeamSchema,
+  type UpdateTeamDto,
+  updateTeamSchema,
+} from './team.validation.js';
 import { AuthGuard } from '@thallesp/nestjs-better-auth';
-import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
-import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
 
 @Controller('teams')
 export class TeamController {
@@ -20,9 +32,17 @@ export class TeamController {
   }
 
   @Post()
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   create(@Body({ schema: createTeamSchema }) payload: CreateTeamDto) {
     return this.teamService.create(payload);
+  }
+
+  @Patch(':id')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  edit(
+    @Body({ schema: updateTeamSchema }) payload: UpdateTeamDto,
+    @Param('id') id: string,
+  ) {
+    return this.teamService.edit(id, payload);
   }
 }
