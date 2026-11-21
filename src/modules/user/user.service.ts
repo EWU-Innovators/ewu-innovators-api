@@ -16,7 +16,7 @@ export class UserService {
   ) {}
 
   async findAll() {
-    const result = await this.prisma.user.findMany({
+    const users = await this.prisma.user.findMany({
       include: {
         role: {
           select: {
@@ -25,11 +25,11 @@ export class UserService {
         },
       },
     });
-    return result;
+    return users;
   }
 
   async findById(userId: string) {
-    const result = await this.prisma.user.findUnique({
+    const user = await this.prisma.user.findUnique({
       where: {
         id: userId,
       },
@@ -42,11 +42,11 @@ export class UserService {
       },
     });
 
-    if (!result) {
+    if (!user) {
       throw new NotFoundException('User is not found');
     }
 
-    return result;
+    return user;
   }
 
   async getUserRole(userId: string) {

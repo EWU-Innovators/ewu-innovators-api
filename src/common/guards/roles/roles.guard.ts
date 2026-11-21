@@ -5,14 +5,14 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PrismaService } from '../../../modules/prisma/prisma.service.js';
 import { Roles } from '../../decorators/roles/roles.decorator.js';
+import { UserService } from '../../../modules/user/user.service.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly prisma: PrismaService,
+    private readonly userService: UserService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -29,15 +29,13 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('User is not authenticated');
     }
 
-    const userRoleId = request?.user?.roleId;
-    if (!userRoleId) {
-      throw new ForbiddenException('User does not have an assigned role');
-    }
+    const userId = request?.user?.id;
 
-    const userRole = await this.prisma.role.findUnique({
-      where: { id: userRoleId },
-    });
-    if (!userRole || !roles.includes(userRole.name)) {
+    const user = await this.userService.findById(userId);
+
+    const userRole = user?.role?.name;
+
+    if (!userRole || !roles.includes(userRole)) {
       throw new ForbiddenException(
         'You do not have sufficient permissions to perform this action',
       );
