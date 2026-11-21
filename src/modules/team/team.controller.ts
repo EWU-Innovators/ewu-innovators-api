@@ -34,6 +34,22 @@ export class TeamController {
     return this.teamService.findBySlug(slug);
   }
 
+  @Get(':teamId/members')
+  findAllTeamMembersByTeamId(@Param('teamId') teamId: string) {
+    return this.teamService.findAllTeamMembersByTeamId(teamId);
+  }
+
+  @Get(':teamId/members/:userId')
+  findSingleTeamMemberByTeamIdAndMemberId(
+    @Param() params: { teamId: string; userId: string },
+  ) {
+    const { teamId, userId } = params;
+    return this.teamService.findSingleTeamMemberByTeamIdAndMemberId(
+      teamId,
+      userId,
+    );
+  }
+
   @Post()
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])

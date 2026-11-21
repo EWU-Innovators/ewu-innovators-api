@@ -20,6 +20,7 @@ export class UserService {
       include: {
         role: {
           select: {
+            id: true,
             name: true,
           },
         },
@@ -36,6 +37,7 @@ export class UserService {
       include: {
         role: {
           select: {
+            id: true,
             name: true,
           },
         },
@@ -106,6 +108,7 @@ export class UserService {
       include: {
         role: {
           select: {
+            id: true,
             name: true,
           },
         },

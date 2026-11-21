@@ -36,6 +36,70 @@ export class TeamService {
     return team;
   }
 
+  async findAllTeamMembersByTeamId(teamId: string) {
+    const teamAndMembers = await this.prisma.team.findUnique({
+      where: {
+        id: teamId,
+      },
+      select: {
+        id: true,
+        name: true,
+        memberships: {
+          select: {
+            id: true,
+            user: {
+              id: true,
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true,
+              },
+            },
+            position: true,
+            joinedAt: true,
+          },
+        },
+      },
+    });
+    if (!teamAndMembers) {
+      throw new NotFoundException('Team not found');
+    }
+
+    return teamAndMembers;
+  }
+
+  async findSingleTeamMemberByTeamIdAndMemberId(
+    teamId: string,
+    userId: string,
+  ) {
+    const teamAndMember = await this.prisma.teamMembership.findUnique({
+      where: {
+        userId_teamId: {
+          teamId,
+          userId,
+        },
+      },
+      select: {
+        id: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+          },
+        },
+        position: true,
+        joinedAt: true,
+      },
+    });
+    if (!teamAndMember) {
+      throw new NotFoundException('Team or Member not found');
+    }
+    return teamAndMember;
+  }
+
   async findBySlug(slug: string) {
     const team = await this.prisma.team.findUnique({
       where: {
@@ -75,7 +139,7 @@ export class TeamService {
   async edit(teamId: string, payload: UpdateTeamDto) {
     const { slug: previousSlug } = await this.findById(teamId);
 
-    let baseSlug;
+    let baseSlug = previousSlug;
     if (payload.name) {
       baseSlug = slug(payload.name);
     }
