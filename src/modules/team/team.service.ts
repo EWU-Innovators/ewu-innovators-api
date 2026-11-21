@@ -55,6 +55,13 @@ export class TeamService {
   async create(payload: CreateTeamDto) {
     const baseSlug = slug(payload.name);
 
+    const existing = await this.prisma.team.findUnique({
+      where: { slug: baseSlug },
+    });
+    if (existing) {
+      throw new ConflictException('A team with this name already exists');
+    }
+
     return await this.prisma.team.create({
       data: {
         name: payload.name,

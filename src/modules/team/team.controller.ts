@@ -17,6 +17,8 @@ import {
 } from './team.validation.js';
 import { AuthGuard } from '@thallesp/nestjs-better-auth';
 import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
+import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
+import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 
 @Controller('teams')
 export class TeamController {
@@ -33,7 +35,8 @@ export class TeamController {
   }
 
   @Post()
-  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
   create(@Body({ schema: createTeamSchema }) payload: CreateTeamDto) {
     return this.teamService.create(payload);
   }
