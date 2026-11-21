@@ -22,6 +22,11 @@ enum AchievementType {
   PROJECT
 }
 
+enum TeamPosition {
+  LEAD
+  MEMBER
+}
+
 model Role {
   id          String   @id @default(uuid())
   name        String   @unique
@@ -168,9 +173,9 @@ model Team {
 }
 
 model TeamMembership {
-  id       String   @id @default(uuid())
-  position String   @default("Member")
-  joinedAt DateTime @default(now())
+  id       String       @id @default(uuid())
+  position TeamPosition @default(MEMBER)
+  joinedAt DateTime     @default(now())
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

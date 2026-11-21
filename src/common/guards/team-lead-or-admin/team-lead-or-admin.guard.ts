@@ -1,0 +1,46 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
+import { UserService } from '../../../modules/user/user.service.js';
+import { PrismaService } from '../../../modules/prisma/prisma.service.js';
+
+@Injectable()
+export class TeamLeadOrAdminGuard implements CanActivate {
+  constructor(
+    private readonly userService: UserService,
+    private readonly prisma: PrismaService,
+  ) {}
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest();
+
+    const userId = request?.user?.id;
+    const teamId = request?.params?.id;
+
+    const user = await this.userService.findById(userId);
+    const userRole = user?.role?.name;
+
+    if (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') {
+      return true;
+    }
+
+    const specificTeamMember = await this.prisma.teamMembership.findUnique({
+      where: {
+        userId_teamId: {
+          userId,
+          teamId,
+        },
+      },
+    });
+
+    if (specificTeamMember?.position === 'LEAD') {
+      return true;
+    }
+
+    throw new ForbiddenException(
+      'You do not have sufficient permissions to perform this action',
+    );
+  }
+}

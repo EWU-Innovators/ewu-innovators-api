@@ -1,0 +1,116 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import slug from 'slug';
+import { UpdateTeamDto, type CreateTeamDto } from './team.validation.js';
+
+@Injectable()
+export class TeamService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll() {
+    return await this.prisma.team.findMany({
+      include: {
+        achievements: true,
+        memberships: true,
+      },
+    });
+  }
+
+  async findById(id: string) {
+    const team = await this.prisma.team.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        achievements: true,
+        memberships: true,
+      },
+    });
+    if (!team) {
+      throw new NotFoundException('Team not found');
+    }
+    return team;
+  }
+
+  async findBySlug(slug: string) {
+    const team = await this.prisma.team.findUnique({
+      where: {
+        slug,
+      },
+      include: {
+        achievements: true,
+        memberships: true,
+      },
+    });
+    if (!team) {
+      throw new NotFoundException('Team not found');
+    }
+    return team;
+  }
+
+  async create(payload: CreateTeamDto) {
+    const baseSlug = slug(payload.name);
+
+    const existing = await this.prisma.team.findUnique({
+      where: { slug: baseSlug },
+    });
+    if (existing) {
+      throw new ConflictException('A team with this name already exists');
+    }
+
+    return await this.prisma.team.create({
+      data: {
+        name: payload.name,
+        slug: baseSlug,
+        description: payload.description,
+        coverImage: payload.coverImage,
+      },
+    });
+  }
+
+  async edit(teamId: string, payload: UpdateTeamDto) {
+    const { slug: previousSlug } = await this.findById(teamId);
+
+    let baseSlug;
+    if (payload.name) {
+      baseSlug = slug(payload.name);
+    }
+
+    if (baseSlug !== previousSlug) {
+      const existingTeam = await this.prisma.team.findUnique({
+        where: { slug: baseSlug },
+      });
+      if (existingTeam) {
+        throw new ConflictException(
+          'A team with this name or slug already exists',
+        );
+      }
+    }
+
+    return await this.prisma.team.update({
+      where: {
+        id: teamId,
+      },
+      data: {
+        name: payload.name,
+        slug: baseSlug,
+        description: payload.description,
+        coverImage: payload.coverImage,
+      },
+    });
+  }
+
+  async deleteTeam(teamId: string) {
+    await this.findById(teamId);
+
+    return this.prisma.team.delete({
+      where: {
+        id: teamId,
+      },
+    });
+  }
+}
