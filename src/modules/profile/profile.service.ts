@@ -32,6 +32,7 @@ export class ProfileService {
         username,
       },
       select: {
+        id: true,
         fullName: true,
         bio: true,
         studentId: true,
@@ -41,10 +42,12 @@ export class ProfileService {
         isPublic: true,
         user: {
           select: {
+            id: true,
             email: true,
             image: true,
             role: {
               select: {
+                id: true,
                 name: true,
               },
             },

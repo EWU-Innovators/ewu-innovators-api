@@ -4,7 +4,6 @@ import { ProfileService } from './profile.service.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 
 @Module({
-  imports: [PrismaModule],
   controllers: [ProfileController],
   providers: [ProfileService],
 })

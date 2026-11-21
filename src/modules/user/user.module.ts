@@ -6,7 +6,7 @@ import { RoleModule } from '../role/role.module.js';
 
 @Global()
 @Module({
-  imports: [PrismaModule, RoleModule],
+  imports: [RoleModule],
   controllers: [UserController],
   providers: [UserService],
   exports: [UserService],
