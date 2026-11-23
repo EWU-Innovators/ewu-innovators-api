@@ -15,6 +15,8 @@ import {
   createMemberSchema,
   type CreateTeamDto,
   createTeamSchema,
+  type updateMemberRoleDto,
+  updateMemberRoleSchema,
   type UpdateTeamDto,
   updateTeamSchema,
 } from './team.validation.js';
@@ -26,6 +28,7 @@ import {
 import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+import { TeamPosition } from '../../generated/prisma/enums.js';
 
 @Controller('teams')
 export class TeamController {
@@ -97,5 +100,23 @@ export class TeamController {
     const currentUserId = session.user.id;
 
     return this.teamService.removeMember(teamId, userId, currentUserId);
+  }
+
+  @Patch(':teamId/members/:userId')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  updateMemberPosition(
+    @Param() params: { teamId: string; userId: string },
+    @Session() session: UserSession,
+    @Body({ schema: updateMemberRoleSchema }) payload: updateMemberRoleDto,
+  ) {
+    const { teamId, userId } = params;
+    const currentUserId = session.user.id;
+
+    return this.teamService.updateMemberPosition(
+      teamId,
+      userId,
+      currentUserId,
+      payload.position,
+    );
   }
 }

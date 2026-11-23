@@ -11,6 +11,7 @@ import {
   UpdateTeamDto,
   type CreateTeamDto,
 } from './team.validation.js';
+import { TeamPosition } from '../../generated/prisma/enums.js';
 
 @Injectable()
 export class TeamService {
@@ -256,6 +257,37 @@ export class TeamService {
           userId,
           teamId,
         },
+      },
+    });
+  }
+
+  async updateMemberPosition(
+    teamId: string,
+    userId: string,
+    currentUserId: string,
+    position: TeamPosition,
+  ) {
+    const existing = await this.findSingleTeamMemberByTeamIdAndMemberId(
+      teamId,
+      userId,
+    );
+
+    if (userId === currentUserId) {
+      throw new ForbiddenException("You can't change your own position");
+    }
+
+    if (position === existing.position) {
+      throw new ConflictException(
+        `Team Member ${existing.user.name} is already ${position}`,
+      );
+    }
+
+    return this.prisma.teamMembership.update({
+      where: {
+        userId_teamId: { userId, teamId },
+      },
+      data: {
+        position,
       },
     });
   }
