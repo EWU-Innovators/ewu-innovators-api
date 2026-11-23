@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -10,15 +11,24 @@ import {
 } from '@nestjs/common';
 import { TeamService } from './team.service.js';
 import {
+  type CreateMemberDto,
+  createMemberSchema,
   type CreateTeamDto,
   createTeamSchema,
+  type updateMemberRoleDto,
+  updateMemberRoleSchema,
   type UpdateTeamDto,
   updateTeamSchema,
 } from './team.validation.js';
-import { AuthGuard } from '@thallesp/nestjs-better-auth';
+import {
+  AuthGuard,
+  Session,
+  type UserSession,
+} from '@thallesp/nestjs-better-auth';
 import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+import { TeamPosition } from '../../generated/prisma/enums.js';
 
 @Controller('teams')
 export class TeamController {
@@ -57,17 +67,56 @@ export class TeamController {
     return this.teamService.create(payload);
   }
 
-  @Patch(':id')
+  @Patch(':teamId')
   @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   edit(
     @Body({ schema: updateTeamSchema }) payload: UpdateTeamDto,
-    @Param('id') id: string,
+    @Param('teamId') id: string,
   ) {
     return this.teamService.edit(id, payload);
   }
-  @Delete(':id')
+  @Delete(':teamId')
   @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
-  deleteTeam(@Param('id') id: string) {
+  deleteTeam(@Param('teamId') id: string) {
     return this.teamService.deleteTeam(id);
+  }
+
+  @Post(':teamId/members')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  addMember(
+    @Param('teamId') teamId: string,
+    @Body({ schema: createMemberSchema }) payload: CreateMemberDto,
+  ) {
+    return this.teamService.addMember(teamId, payload);
+  }
+
+  @Delete(':teamId/members/:userId')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  removeMember(
+    @Param() params: { teamId: string; userId: string },
+    @Session() session: UserSession,
+  ) {
+    const { teamId, userId } = params;
+    const currentUserId = session.user.id;
+
+    return this.teamService.removeMember(teamId, userId, currentUserId);
+  }
+
+  @Patch(':teamId/members/:userId')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  updateMemberPosition(
+    @Param() params: { teamId: string; userId: string },
+    @Session() session: UserSession,
+    @Body({ schema: updateMemberRoleSchema }) payload: updateMemberRoleDto,
+  ) {
+    const { teamId, userId } = params;
+    const currentUserId = session.user.id;
+
+    return this.teamService.updateMemberPosition(
+      teamId,
+      userId,
+      currentUserId,
+      payload.position,
+    );
   }
 }

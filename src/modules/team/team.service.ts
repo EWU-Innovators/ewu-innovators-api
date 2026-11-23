@@ -1,11 +1,17 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import slug from 'slug';
-import { UpdateTeamDto, type CreateTeamDto } from './team.validation.js';
+import {
+  CreateMemberDto,
+  UpdateTeamDto,
+  type CreateTeamDto,
+} from './team.validation.js';
+import { TeamPosition } from '../../generated/prisma/enums.js';
 
 @Injectable()
 export class TeamService {
@@ -15,7 +21,20 @@ export class TeamService {
     return await this.prisma.team.findMany({
       include: {
         achievements: true,
-        memberships: true,
+        memberships: {
+          select: {
+            id: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              },
+            },
+            joinedAt: true,
+            position: true,
+          },
+        },
       },
     });
   }
@@ -27,7 +46,20 @@ export class TeamService {
       },
       include: {
         achievements: true,
-        memberships: true,
+        memberships: {
+          select: {
+            id: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              },
+            },
+            joinedAt: true,
+            position: true,
+          },
+        },
       },
     });
     if (!team) {
@@ -48,12 +80,17 @@ export class TeamService {
           select: {
             id: true,
             user: {
-              id: true,
               select: {
                 id: true,
                 name: true,
                 email: true,
                 image: true,
+                role: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
               },
             },
             position: true,
@@ -88,6 +125,12 @@ export class TeamService {
             name: true,
             email: true,
             image: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         position: true,
@@ -174,6 +217,77 @@ export class TeamService {
     return this.prisma.team.delete({
       where: {
         id: teamId,
+      },
+    });
+  }
+
+  async addMember(teamId: string, payload: CreateMemberDto) {
+    const existing = await this.prisma.teamMembership.findUnique({
+      where: {
+        userId_teamId: {
+          teamId,
+          userId: payload.userId,
+        },
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException('The user is already a member of this team');
+    }
+
+    return await this.prisma.teamMembership.create({
+      data: {
+        teamId,
+        userId: payload.userId,
+        position: payload.position,
+      },
+    });
+  }
+
+  async removeMember(teamId: string, userId: string, currentUserId: string) {
+    await this.findSingleTeamMemberByTeamIdAndMemberId(teamId, userId);
+
+    if (userId === currentUserId) {
+      throw new ForbiddenException("You can't remove yourself from the team");
+    }
+
+    return await this.prisma.teamMembership.delete({
+      where: {
+        userId_teamId: {
+          userId,
+          teamId,
+        },
+      },
+    });
+  }
+
+  async updateMemberPosition(
+    teamId: string,
+    userId: string,
+    currentUserId: string,
+    position: TeamPosition,
+  ) {
+    const existing = await this.findSingleTeamMemberByTeamIdAndMemberId(
+      teamId,
+      userId,
+    );
+
+    if (userId === currentUserId) {
+      throw new ForbiddenException("You can't change your own position");
+    }
+
+    if (position === existing.position) {
+      throw new ConflictException(
+        `Team Member ${existing.user.name} is already ${position}`,
+      );
+    }
+
+    return this.prisma.teamMembership.update({
+      where: {
+        userId_teamId: { userId, teamId },
+      },
+      data: {
+        position,
       },
     });
   }

@@ -1,4 +1,5 @@
 import z from 'zod';
+import { AccountStatus } from '../../generated/prisma/enums.js';
 
 export const changeUserRoleShcema = z
   .object({
@@ -9,7 +10,7 @@ export const changeUserRoleShcema = z
   .strict();
 
 export const changeUserStatusSchema = z.object({
-  status: z.enum(['ACTIVE', 'SUSPENDED'], {
+  status: z.enum(AccountStatus, {
     error: 'Status can be ACTIVE or SUSPENDED',
   }),
 });

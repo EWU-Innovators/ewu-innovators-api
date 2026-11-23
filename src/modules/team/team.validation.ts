@@ -1,4 +1,5 @@
 import z from 'zod';
+import { TeamPosition } from '../../generated/prisma/enums.js';
 
 export const createTeamSchema = z
   .object({
@@ -21,5 +22,21 @@ export const updateTeamSchema = createTeamSchema
   })
   .partial();
 
+export const createMemberSchema = z
+  .object({
+    userId: z.uuid(),
+    position: z
+      .enum(TeamPosition, { error: 'Postion can be LEAD or MEMBER' })
+      .optional()
+      .default(TeamPosition.MEMBER),
+  })
+  .strict();
+
+export const updateMemberRoleSchema = z.object({
+  position: z.enum(TeamPosition, { error: 'Postion can be LEAD or MEMBER' }),
+});
+
 export type CreateTeamDto = z.infer<typeof createTeamSchema>;
 export type UpdateTeamDto = z.infer<typeof updateTeamSchema>;
+export type CreateMemberDto = z.infer<typeof createMemberSchema>;
+export type updateMemberRoleDto = z.infer<typeof updateMemberRoleSchema>;
