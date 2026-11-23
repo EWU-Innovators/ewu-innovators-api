@@ -17,7 +17,7 @@ export class TeamLeadOrAdminGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
 
     const userId = request?.user?.id;
-    const teamId = request?.params?.id;
+    const teamId = request?.params?.teamId;
 
     const user = await this.userService.findById(userId);
     const userRole = user?.role?.name;

@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -17,7 +18,11 @@ import {
   type UpdateTeamDto,
   updateTeamSchema,
 } from './team.validation.js';
-import { AuthGuard } from '@thallesp/nestjs-better-auth';
+import {
+  AuthGuard,
+  Session,
+  type UserSession,
+} from '@thallesp/nestjs-better-auth';
 import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
@@ -59,26 +64,38 @@ export class TeamController {
     return this.teamService.create(payload);
   }
 
-  @Patch(':id')
+  @Patch(':teamId')
   @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   edit(
     @Body({ schema: updateTeamSchema }) payload: UpdateTeamDto,
-    @Param('id') id: string,
+    @Param('teamId') id: string,
   ) {
     return this.teamService.edit(id, payload);
   }
-  @Delete(':id')
+  @Delete(':teamId')
   @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
-  deleteTeam(@Param('id') id: string) {
+  deleteTeam(@Param('teamId') id: string) {
     return this.teamService.deleteTeam(id);
   }
 
-  @Post(':id/members')
+  @Post(':teamId/members')
   @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   addMember(
-    @Param('id') teamId: string,
+    @Param('teamId') teamId: string,
     @Body({ schema: createMemberSchema }) payload: CreateMemberDto,
   ) {
     return this.teamService.addMember(teamId, payload);
+  }
+
+  @Delete(':teamId/members/:userId')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  removeMember(
+    @Param() params: { teamId: string; userId: string },
+    @Session() session: UserSession,
+  ) {
+    const { teamId, userId } = params;
+    const currentUserId = session.user.id;
+
+    return this.teamService.removeMember(teamId, userId, currentUserId);
   }
 }

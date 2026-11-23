@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -83,6 +84,12 @@ export class TeamService {
                 name: true,
                 email: true,
                 image: true,
+                role: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
               },
             },
             position: true,
@@ -117,6 +124,12 @@ export class TeamService {
             name: true,
             email: true,
             image: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
           },
         },
         position: true,
@@ -226,6 +239,23 @@ export class TeamService {
         teamId,
         userId: payload.userId,
         position: payload.position,
+      },
+    });
+  }
+
+  async removeMember(teamId: string, userId: string, currentUserId: string) {
+    await this.findSingleTeamMemberByTeamIdAndMemberId(teamId, userId);
+
+    if (userId === currentUserId) {
+      throw new ForbiddenException("You can't remove yourself from the team");
+    }
+
+    return await this.prisma.teamMembership.delete({
+      where: {
+        userId_teamId: {
+          userId,
+          teamId,
+        },
       },
     });
   }
