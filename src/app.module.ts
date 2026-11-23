@@ -11,6 +11,7 @@ import { ProfileModule } from './modules/profile/profile.module.js';
 import { PostModule } from './modules/post/post.module.js';
 import { TeamModule } from './modules/team/team.module.js';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
+import { UploadModule } from './modules/upload/upload.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
     PostModule,
     TeamModule,
     CloudinaryModule,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService],
