@@ -10,6 +10,8 @@ import {
 } from '@nestjs/common';
 import { TeamService } from './team.service.js';
 import {
+  type CreateMemberDto,
+  createMemberSchema,
   type CreateTeamDto,
   createTeamSchema,
   type UpdateTeamDto,
@@ -69,5 +71,14 @@ export class TeamController {
   @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   deleteTeam(@Param('id') id: string) {
     return this.teamService.deleteTeam(id);
+  }
+
+  @Post(':id/members')
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
+  addMember(
+    @Param('id') teamId: string,
+    @Body({ schema: createMemberSchema }) payload: CreateMemberDto,
+  ) {
+    return this.teamService.addMember(teamId, payload);
   }
 }

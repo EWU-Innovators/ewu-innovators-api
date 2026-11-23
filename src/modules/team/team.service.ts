@@ -5,7 +5,11 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import slug from 'slug';
-import { UpdateTeamDto, type CreateTeamDto } from './team.validation.js';
+import {
+  CreateMemberDto,
+  UpdateTeamDto,
+  type CreateTeamDto,
+} from './team.validation.js';
 
 @Injectable()
 export class TeamService {
@@ -15,7 +19,20 @@ export class TeamService {
     return await this.prisma.team.findMany({
       include: {
         achievements: true,
-        memberships: true,
+        memberships: {
+          select: {
+            id: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              },
+            },
+            joinedAt: true,
+            position: true,
+          },
+        },
       },
     });
   }
@@ -27,7 +44,20 @@ export class TeamService {
       },
       include: {
         achievements: true,
-        memberships: true,
+        memberships: {
+          select: {
+            id: true,
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              },
+            },
+            joinedAt: true,
+            position: true,
+          },
+        },
       },
     });
     if (!team) {
@@ -48,7 +78,6 @@ export class TeamService {
           select: {
             id: true,
             user: {
-              id: true,
               select: {
                 id: true,
                 name: true,
@@ -174,6 +203,29 @@ export class TeamService {
     return this.prisma.team.delete({
       where: {
         id: teamId,
+      },
+    });
+  }
+
+  async addMember(teamId: string, payload: CreateMemberDto) {
+    const existing = await this.prisma.teamMembership.findUnique({
+      where: {
+        userId_teamId: {
+          teamId,
+          userId: payload.userId,
+        },
+      },
+    });
+
+    if (existing) {
+      throw new ConflictException('The user is already a member of this team');
+    }
+
+    return await this.prisma.teamMembership.create({
+      data: {
+        teamId,
+        userId: payload.userId,
+        position: payload.position,
       },
     });
   }
