@@ -23,7 +23,11 @@ export const createProjectSchema = z
   })
   .strict();
 
-export const updateProjectSchema = createProjectSchema.partial();
+export const updateProjectSchema = createProjectSchema
+  .omit({
+    isFeatured: true,
+  })
+  .partial();
 
 export type CreateProjectDto = z.infer<typeof createProjectSchema>;
 export type UpdateProjectDto = z.infer<typeof updateProjectSchema>;

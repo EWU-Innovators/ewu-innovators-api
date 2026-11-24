@@ -1,6 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateProjectDto } from './project.validation.js';
+import { CreateProjectDto, UpdateProjectDto } from './project.validation.js';
 
 @Injectable()
 export class ProjectService {
@@ -10,6 +14,21 @@ export class ProjectService {
       where: {
         userId: myId,
       },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            image: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
     });
   }
 
@@ -17,6 +36,21 @@ export class ProjectService {
     const project = await this.prisma.memberProject.findUnique({
       where: {
         id,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            image: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -27,11 +61,25 @@ export class ProjectService {
     return project;
   }
 
-  async findFeatured(userId: string) {
+  async findAllFeatured() {
     return await this.prisma.memberProject.findMany({
       where: {
-        userId,
         isFeatured: true,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            image: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
   }
@@ -45,12 +93,39 @@ export class ProjectService {
     });
   }
 
-  async deleteProject(id: string) {
-    await this.findById(id);
+  async deleteProject(projectId: string, myId: string) {
+    const project = await this.findById(projectId);
+
+    if (project.userId !== myId) {
+      throw new ForbiddenException("You can't delete another user's project");
+    }
 
     return await this.prisma.memberProject.delete({
       where: {
-        id,
+        id: projectId,
+        userId: myId,
+      },
+    });
+  }
+
+  async editProject(
+    projectId: string,
+    myId: string,
+    payload: UpdateProjectDto,
+  ) {
+    const project = await this.findById(projectId);
+
+    if (project.userId !== myId) {
+      throw new ForbiddenException("You can't edit another user's project");
+    }
+
+    return await this.prisma.memberProject.update({
+      where: {
+        id: projectId,
+        userId: myId,
+      },
+      data: {
+        ...payload,
       },
     });
   }

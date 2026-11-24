@@ -2,9 +2,9 @@ import {
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   Session,
@@ -17,6 +17,8 @@ import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
+  type UpdateProjectDto,
+  updateProjectSchema,
 } from './project.validation.js';
 
 @Controller('projects')
@@ -43,9 +45,9 @@ export class ProjectController {
     return this.projectService.addProject(myId, payload);
   }
 
-  @Get(':id/featured')
-  findFeatured(@Param('id') id: string) {
-    return this.projectService.findFeatured(id);
+  @Get('featured')
+  findFeatured() {
+    return this.projectService.findAllFeatured();
   }
 
   @Get(':id')
@@ -54,9 +56,25 @@ export class ProjectController {
   }
 
   @Delete(':id')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
-  deleteProject(@Param('id') id: string) {
-    return this.projectService.deleteProject(id);
+  @UseGuards(AuthGuard)
+  deleteProject(
+    @Param('id') projectId: string,
+    @Session() session: UserSession,
+  ) {
+    const myId = session?.user?.id;
+
+    return this.projectService.deleteProject(projectId, myId);
+  }
+
+  @Patch(':id')
+  @UseGuards(AuthGuard)
+  editProject(
+    @Body({ schema: updateProjectSchema }) payload: UpdateProjectDto,
+    @Param('id') projectId: string,
+    @Session() session: UserSession,
+  ) {
+    const myId = session?.user?.id;
+
+    return this.projectService.editProject(projectId, myId, payload);
   }
 }
