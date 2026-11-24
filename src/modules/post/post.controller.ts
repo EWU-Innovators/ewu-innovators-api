@@ -1,4 +1,26 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { PostService } from './post.service.js';
+import {
+  AuthGuard,
+  Session,
+  type UserSession,
+} from '@thallesp/nestjs-better-auth';
+import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
+import { type CreatePostDto, createPostSchema } from './post.validation.js';
+import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 
 @Controller('posts')
-export class PostController {}
+export class PostController {
+  constructor(private readonly postService: PostService) {}
+
+  @Post('/')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  create(
+    @Body({ schema: createPostSchema }) payload: CreatePostDto,
+    @Session() session: UserSession,
+  ) {
+    const authorId = session?.user?.id;
+    return this.postService.create(authorId, payload);
+  }
+}
