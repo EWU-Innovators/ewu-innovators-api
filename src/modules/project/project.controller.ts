@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   ForbiddenException,
   Get,
@@ -10,6 +11,12 @@ import {
 } from '@nestjs/common';
 import { ProjectService } from './project.service.js';
 import { AuthGuard, type UserSession } from '@thallesp/nestjs-better-auth';
+import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
+import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+import {
+  type CreateProjectDto,
+  createProjectSchema,
+} from './project.validation.js';
 
 @Controller('projects')
 export class ProjectController {
@@ -24,6 +31,17 @@ export class ProjectController {
   }
 
   @Post()
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  addProject(
+    @Body({ schema: createProjectSchema }) payload: CreateProjectDto,
+    @Session() session: UserSession,
+  ) {
+    const myId = session?.user?.id;
+
+    return this.projectService.addProject(myId, payload);
+  }
+
   @Get(':id')
   findFeatured(@Param('id') id: string) {
     return this.projectService.findFeatured(id);
