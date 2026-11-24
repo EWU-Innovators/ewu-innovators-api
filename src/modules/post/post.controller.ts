@@ -15,7 +15,12 @@ import {
   type UserSession,
 } from '@thallesp/nestjs-better-auth';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
-import { type CreatePostDto, createPostSchema } from './post.validation.js';
+import {
+  type CreatePostDto,
+  createPostSchema,
+  type CreateRejectionDto,
+  createRejectionSchema,
+} from './post.validation.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 
 @Controller('posts')
@@ -45,11 +50,40 @@ export class PostController {
     return this.postService.findAllPending();
   }
 
+  @Get('rejected')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  findAllRejected() {
+    return this.postService.findAllRejeted();
+  }
+
+  @Get(':id/published')
+  getPublishedPostById(@Param('id') projectId: string) {
+    return this.postService.getPublishedPostById(projectId);
+  }
+
+  @Get(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  findById(@Param('id') projectId: string) {
+    return this.postService.findById(projectId);
+  }
+
   @Patch(':id/approve')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['ADMIN', 'SUPER_ADMIN'])
   approvePost(@Param('id') postId: string) {
     return this.postService.approvePost(postId);
+  }
+
+  @Patch(':id/reject')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  rejectPost(
+    @Body({ schema: createRejectionSchema }) payload: CreateRejectionDto,
+    @Param('id') postId: string,
+  ) {
+    return this.postService.rejectPost(postId, payload);
   }
 
   @Delete(':id')

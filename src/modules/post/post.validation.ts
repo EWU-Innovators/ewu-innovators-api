@@ -24,5 +24,15 @@ export const updatePostSchema = createPostSchema
   .omit({ status: true })
   .partial();
 
+export const createRejectionSchema = z
+  .object({
+    reasonForRejection: z
+      .string({ error: 'Rejection reason is required' })
+      .min(1, { error: 'Rejection reason  is required' })
+      .max(200, { error: "Can't exceed 200 characters" }),
+  })
+  .strict();
+
 export type CreatePostDto = z.infer<typeof createPostSchema>;
 export type UpdatePostDto = z.infer<typeof updatePostSchema>;
+export type CreateRejectionDto = z.infer<typeof createRejectionSchema>;

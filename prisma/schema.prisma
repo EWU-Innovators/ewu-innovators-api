@@ -15,6 +15,7 @@ enum AccountStatus {
 enum ContentStatus {
   PENDING
   PUBLISHED
+  REJECTED
 }
 
 enum AchievementType {
@@ -187,14 +188,15 @@ model TeamMembership {
 }
 
 model Post {
-  id         String        @id @default(uuid())
-  title      String
-  slug       String        @unique
-  content    String        @db.Text
-  coverImage String?
-  status     ContentStatus @default(PENDING)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id                 String        @id @default(uuid())
+  title              String
+  slug               String        @unique
+  content            String        @db.Text
+  coverImage         String?
+  status             ContentStatus @default(PENDING)
+  reasonForRejection String?       @db.Text
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   authorId String
   author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -204,18 +206,19 @@ model Post {
 }
 
 model Achievement {
-  id             String          @id @default(uuid())
-  type           AchievementType @default(ACHIEVEMENT)
-  title          String
-  slug           String          @unique
-  description    String?         @db.Text
-  eventName      String?
-  date           DateTime?
-  coverImage     String?
-  participantIds String[]
-  status         ContentStatus   @default(PENDING)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id                 String          @id @default(uuid())
+  type               AchievementType @default(ACHIEVEMENT)
+  title              String
+  slug               String          @unique
+  description        String?         @db.Text
+  eventName          String?
+  date               DateTime?
+  coverImage         String?
+  participantIds     String[]
+  status             ContentStatus   @default(PENDING)
+  reasonForRejection String?         @db.Text
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)

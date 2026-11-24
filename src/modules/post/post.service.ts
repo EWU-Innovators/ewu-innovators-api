@@ -1,10 +1,11 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreatePostDto } from './post.validation.js';
+import { CreatePostDto, CreateRejectionDto } from './post.validation.js';
 import slug from 'slug';
 import { UserService } from '../user/user.service.js';
 import { ContentStatus } from '../../generated/prisma/enums.js';
@@ -77,6 +78,27 @@ export class PostService {
       },
     });
   }
+  async findAllRejeted() {
+    return await this.prisma.post.findMany({
+      where: {
+        status: 'REJECTED',
+      },
+      include: {
+        author: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
 
   async findById(postId: string) {
     const post = await this.prisma.post.findUnique({
@@ -88,6 +110,21 @@ export class PostService {
     if (!post) {
       throw new NotFoundException('Post not found');
     }
+    return post;
+  }
+
+  async getPublishedPostById(postId: string) {
+    const post = await this.prisma.post.findUnique({
+      where: {
+        id: postId,
+        status: 'PUBLISHED',
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
     return post;
   }
 
@@ -105,6 +142,25 @@ export class PostService {
       },
       data: {
         status: 'PUBLISHED',
+      },
+    });
+  }
+
+  async rejectPost(postId: string, payload: CreateRejectionDto) {
+    const post = await this.findById(postId);
+
+    if (post?.status === 'REJECTED') {
+      throw new BadRequestException('The post is already rejected');
+    }
+
+    return this.prisma.post.update({
+      where: {
+        id: postId,
+        status: 'PENDING',
+      },
+      data: {
+        status: 'REJECTED',
+        reasonForRejection: payload!.reasonForRejection,
       },
     });
   }
