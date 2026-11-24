@@ -16,6 +16,7 @@ export class UploadController {
   constructor(private readonly cloudinaryService: CloudinaryService) {}
 
   @Post('user-image')
+  @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadUserImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadUserImage(file);

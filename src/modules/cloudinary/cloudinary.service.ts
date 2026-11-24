@@ -1,7 +1,7 @@
+import 'multer';
 import { Injectable } from '@nestjs/common';
 import { UploadApiErrorResponse, UploadApiResponse, v2 } from 'cloudinary';
 import { Readable } from 'node:stream';
-import 'multer';
 
 @Injectable()
 export class CloudinaryService {

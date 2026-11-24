@@ -12,6 +12,7 @@ import { PostModule } from './modules/post/post.module.js';
 import { TeamModule } from './modules/team/team.module.js';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
 import { UploadModule } from './modules/upload/upload.module.js';
+import { ProjectModule } from './modules/project/project.module.js';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { UploadModule } from './modules/upload/upload.module.js';
     TeamModule,
     CloudinaryModule,
     UploadModule,
+    ProjectModule,
   ],
   controllers: [AppController],
   providers: [AppService],
