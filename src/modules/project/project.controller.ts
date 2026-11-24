@@ -21,8 +21,6 @@ import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
-  type FeatureDto,
-  featureSchema,
   type UpdateProjectDto,
   updateProjectSchema,
 } from './project.validation.js';
