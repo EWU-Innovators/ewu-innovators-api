@@ -117,11 +117,9 @@ export class TeamService {
           userId,
         },
       },
-      select: {
-        id: true,
+      include: {
         user: {
           select: {
-            id: true,
             name: true,
             email: true,
             image: true,

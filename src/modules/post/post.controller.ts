@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { PostService } from './post.service.js';
 import {
   AuthGuard,
@@ -22,5 +22,17 @@ export class PostController {
   ) {
     const authorId = session?.user?.id;
     return this.postService.create(authorId, payload);
+  }
+
+  @Get('/')
+  findAllPublished() {
+    return this.postService.findAllPublished();
+  }
+
+  @Get('pending')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  findAllPending() {
+    return this.postService.findAllPending();
   }
 }

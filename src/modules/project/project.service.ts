@@ -17,7 +17,6 @@ export class ProjectService {
       include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {
@@ -40,7 +39,6 @@ export class ProjectService {
       include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {
@@ -85,7 +83,6 @@ export class ProjectService {
       include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {
