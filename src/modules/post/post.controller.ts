@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -49,5 +50,12 @@ export class PostController {
   @Roles(['ADMIN', 'SUPER_ADMIN'])
   approvePost(@Param('id') postId: string) {
     return this.postService.approvePost(postId);
+  }
+
+  @Delete(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  deletePost(@Param('id') postId: string) {
+    return this.postService.deletePost(postId);
   }
 }

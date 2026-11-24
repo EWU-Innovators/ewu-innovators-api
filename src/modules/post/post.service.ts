@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreatePostDto } from './post.validation.js';
 import slug from 'slug';
@@ -75,11 +79,16 @@ export class PostService {
   }
 
   async findById(postId: string) {
-    return await this.prisma.post.findUnique({
+    const post = await this.prisma.post.findUnique({
       where: {
         id: postId,
       },
     });
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+    return post;
   }
 
   async approvePost(postId: string) {
@@ -96,6 +105,16 @@ export class PostService {
       },
       data: {
         status: 'PUBLISHED',
+      },
+    });
+  }
+
+  async deletePost(postId: string) {
+    await this.findById(postId);
+
+    return await this.prisma.post.delete({
+      where: {
+        id: postId,
       },
     });
   }
