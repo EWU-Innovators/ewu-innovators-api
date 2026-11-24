@@ -14,6 +14,10 @@ export const auth = betterAuth({
     database: {
       generateId: 'uuid',
     },
+    // defaultCookieAttributes: {
+    //   domain: '.ewuinnovators.com',
+    //   sameSite: 'strict',
+    // },
   },
   user: {
     additionalFields: {

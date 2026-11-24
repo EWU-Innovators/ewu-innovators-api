@@ -1,0 +1,56 @@
+import {
+  Controller,
+  Post,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { AuthGuard } from '@thallesp/nestjs-better-auth';
+import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
+import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+
+@Controller('upload')
+export class UploadController {
+  constructor(private readonly cloudinaryService: CloudinaryService) {}
+
+  @Post('user-image')
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadUserImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadUserImage(file);
+  }
+
+  @Post('post-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadPostImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadPostImage(file);
+  }
+
+  @Post('banner-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadBannerImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadBannerImage(file);
+  }
+
+  @Post('achievement-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadAchievementImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadAchievementImage(file);
+  }
+
+  @Post('project-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadProjectImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadProjectImage(file);
+  }
+}

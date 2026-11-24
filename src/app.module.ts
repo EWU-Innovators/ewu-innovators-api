@@ -10,6 +10,9 @@ import { RoleModule } from './modules/role/role.module.js';
 import { ProfileModule } from './modules/profile/profile.module.js';
 import { PostModule } from './modules/post/post.module.js';
 import { TeamModule } from './modules/team/team.module.js';
+import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
+import { UploadModule } from './modules/upload/upload.module.js';
+import { ProjectModule } from './modules/project/project.module.js';
 
 @Module({
   imports: [
@@ -29,6 +32,9 @@ import { TeamModule } from './modules/team/team.module.js';
     ProfileModule,
     PostModule,
     TeamModule,
+    CloudinaryModule,
+    UploadModule,
+    ProjectModule,
   ],
   controllers: [AppController],
   providers: [AppService],
