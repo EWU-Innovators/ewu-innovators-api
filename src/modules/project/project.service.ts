@@ -32,10 +32,10 @@ export class ProjectService {
     });
   }
 
-  async findById(id: string) {
+  async findById(projectId: string) {
     const project = await this.prisma.memberProject.findUnique({
       where: {
-        id,
+        id: projectId,
       },
       include: {
         user: {
@@ -56,6 +56,22 @@ export class ProjectService {
 
     if (!project) {
       throw new NotFoundException('Project not found');
+    }
+
+    return project;
+  }
+
+  async getProjectById(projectId: string, myId: string) {
+    const project = await this.findById(projectId);
+
+    if (!project) {
+      throw new NotFoundException('Project not found');
+    }
+
+    if (!project.isFeatured && project.userId !== myId) {
+      throw new ForbiddenException(
+        "You can't see another user's unfeatured project",
+      );
     }
 
     return project;
@@ -84,11 +100,11 @@ export class ProjectService {
     });
   }
 
-  async addProject(userId: string, payload: CreateProjectDto) {
+  async addProject(myId: string, payload: CreateProjectDto) {
     return await this.prisma.memberProject.create({
       data: {
         ...payload,
-        userId,
+        userId: myId,
       },
     });
   }
@@ -126,6 +142,26 @@ export class ProjectService {
       },
       data: {
         ...payload,
+      },
+    });
+  }
+
+  async toggleFeature(projectId: string, myId: string) {
+    const project = await this.findById(projectId);
+
+    if (project.userId !== myId) {
+      throw new ForbiddenException(
+        "You can't enable or disbale another user's project",
+      );
+    }
+
+    return await this.prisma.memberProject.update({
+      where: {
+        id: projectId,
+        userId: myId,
+      },
+      data: {
+        isFeatured: !project.isFeatured,
       },
     });
   }

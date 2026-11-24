@@ -7,16 +7,22 @@ import {
   Patch,
   Post,
   Query,
-  Session,
   UseGuards,
 } from '@nestjs/common';
 import { ProjectService } from './project.service.js';
-import { AuthGuard, type UserSession } from '@thallesp/nestjs-better-auth';
+import {
+  AuthGuard,
+  type UserSession,
+  Session,
+  AllowAnonymous,
+} from '@thallesp/nestjs-better-auth';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 import {
   type CreateProjectDto,
   createProjectSchema,
+  type FeatureDto,
+  featureSchema,
   type UpdateProjectDto,
   updateProjectSchema,
 } from './project.validation.js';
@@ -51,8 +57,15 @@ export class ProjectController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
-    return this.projectService.findById(id);
+  @UseGuards(AuthGuard)
+  @AllowAnonymous()
+  getProjectById(
+    @Param('id') projectId: string,
+    @Session() session: UserSession,
+  ) {
+    const myId = session?.user?.id;
+
+    return this.projectService.getProjectById(projectId, myId);
   }
 
   @Delete(':id')
@@ -76,5 +89,16 @@ export class ProjectController {
     const myId = session?.user?.id;
 
     return this.projectService.editProject(projectId, myId, payload);
+  }
+
+  @Patch(':id/toggle-feature')
+  @UseGuards(AuthGuard)
+  enableOrDisableFeatured(
+    @Param('id') projectId: string,
+    @Session() session: UserSession,
+  ) {
+    const myId = session?.user?.id;
+
+    return this.projectService.toggleFeature(projectId, myId);
   }
 }
