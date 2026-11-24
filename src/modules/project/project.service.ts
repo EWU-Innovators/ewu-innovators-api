@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateProjectDto } from './project.validation.js';
 
@@ -6,15 +6,29 @@ import { CreateProjectDto } from './project.validation.js';
 export class ProjectService {
   constructor(private readonly prisma: PrismaService) {}
   async findAll(myId: string) {
-    return this.prisma.memberProject.findMany({
+    return await this.prisma.memberProject.findMany({
       where: {
         userId: myId,
       },
     });
   }
 
+  async findById(id: string) {
+    const project = await this.prisma.memberProject.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!project) {
+      throw new NotFoundException('Project not found');
+    }
+
+    return project;
+  }
+
   async findFeatured(userId: string) {
-    return this.prisma.memberProject.findMany({
+    return await this.prisma.memberProject.findMany({
       where: {
         userId,
         isFeatured: true,
@@ -23,10 +37,20 @@ export class ProjectService {
   }
 
   async addProject(userId: string, payload: CreateProjectDto) {
-    return this.prisma.memberProject.create({
+    return await this.prisma.memberProject.create({
       data: {
         ...payload,
         userId,
+      },
+    });
+  }
+
+  async deleteProject(id: string) {
+    await this.findById(id);
+
+    return await this.prisma.memberProject.delete({
+      where: {
+        id,
       },
     });
   }

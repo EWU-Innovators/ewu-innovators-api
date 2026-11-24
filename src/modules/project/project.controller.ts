@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   Param,
@@ -24,7 +25,7 @@ export class ProjectController {
 
   @Get('me')
   @UseGuards(AuthGuard)
-  findAll(@Session() session: UserSession) {
+  findAll(@Session() session: UserSession, @Query('featured') query: string) {
     const myId = session?.user?.id;
 
     return this.projectService.findAll(myId);
@@ -42,8 +43,20 @@ export class ProjectController {
     return this.projectService.addProject(myId, payload);
   }
 
-  @Get(':id')
+  @Get(':id/featured')
   findFeatured(@Param('id') id: string) {
     return this.projectService.findFeatured(id);
+  }
+
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.projectService.findById(id);
+  }
+
+  @Delete(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  deleteProject(@Param('id') id: string) {
+    return this.projectService.deleteProject(id);
   }
 }
