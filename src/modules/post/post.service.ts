@@ -176,4 +176,26 @@ export class PostService {
       },
     });
   }
+
+  async deletePost(authorId: string, postId: string) {
+    const post = await this.findById(postId);
+
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    if (
+      authorRole === 'ADMIN' ||
+      authorRole === 'SUPER_ADMIN' ||
+      authorId === post.authorId
+    ) {
+      return await this.prisma.post.delete({
+        where: {
+          id: postId,
+        },
+      });
+    }
+
+    throw new ForbiddenException(
+      "You are not the author or you don't have the permission to delete this post",
+    );
+  }
 }
