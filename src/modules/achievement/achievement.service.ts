@@ -51,4 +51,59 @@ export class AchievementService {
       },
     });
   }
+
+  async findByStatus(authorId: string, status: ContentStatus) {
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    if (authorRole === 'ADMIN' || authorRole === 'SUPER_ADMIN') {
+      return await this.prisma.achievement.findMany({
+        where: {
+          status,
+        },
+        include: {
+          createdBy: {
+            select: {
+              name: true,
+              email: true,
+              role: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    return await this.prisma.achievement.findMany({
+      where: {
+        status,
+        createdById: authorId,
+      },
+      include: {
+        createdBy: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async findAllPending(authorId: string) {
+    return await this.findByStatus(authorId, 'PENDING');
+  }
+
+  async findAllRejeted(authorId: string) {
+    return await this.findByStatus(authorId, 'REJECTED');
+  }
 }

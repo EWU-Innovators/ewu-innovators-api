@@ -42,4 +42,18 @@ export class AchievementController {
   findAllPublished() {
     return this.achievementService.findAllPublished();
   }
+
+  @Get('pending')
+  @UseGuards(AuthGuard)
+  findAllPending(@Session() session: UserSession) {
+    const authorId = session?.user?.id;
+    return this.achievementService.findAllPending(authorId);
+  }
+
+  @Get('rejected')
+  @UseGuards(AuthGuard)
+  findAllRejected(@Session() session: UserSession) {
+    const authorId = session?.user?.id;
+    return this.achievementService.findAllRejeted(authorId);
+  }
 }
