@@ -39,6 +39,13 @@ export class PostController {
     return this.postService.create(authorId, payload);
   }
 
+  @Get('/')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  findAll() {
+    return this.postService.findAll();
+  }
+
   @Get('published')
   findAllPublished() {
     return this.postService.findAllPublished();

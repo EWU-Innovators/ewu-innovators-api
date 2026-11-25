@@ -41,6 +41,15 @@ export class AchievementController {
     return this.achievementService.create(createdById, payload);
   }
 
+  @Get('/')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  findAll(
+    @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
+  ) {
+    return this.achievementService.findAll(query?.type);
+  }
+
   @Get('published')
   findAllPublished(
     @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,

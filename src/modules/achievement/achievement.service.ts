@@ -42,6 +42,28 @@ export class AchievementService {
     });
   }
 
+  async findAll(type: AchievementQueryDto['type']) {
+    return await this.prisma.achievement.findMany({
+      where: {
+        ...(type && { type }),
+      },
+      include: {
+        createdBy: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
   async findAllPublished(type: AchievementQueryDto['type']) {
     return await this.prisma.achievement.findMany({
       where: {

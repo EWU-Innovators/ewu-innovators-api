@@ -35,6 +35,25 @@ export class PostService {
     });
   }
 
+  async findAll() {
+    return await this.prisma.post.findMany({
+      include: {
+        author: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
   async findAllPublished() {
     return await this.prisma.post.findMany({
       where: {
