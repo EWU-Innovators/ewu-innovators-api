@@ -39,7 +39,7 @@ export class PostController {
     return this.postService.create(authorId, payload);
   }
 
-  @Get('/')
+  @Get('published')
   findAllPublished() {
     return this.postService.findAllPublished();
   }
@@ -58,7 +58,7 @@ export class PostController {
     return this.postService.findAllRejeted(authorId);
   }
 
-  @Get(':id/published')
+  @Get('published/:id')
   getPublishedPostById(@Param('id') projectId: string) {
     return this.postService.getPublishedPostById(projectId);
   }

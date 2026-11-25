@@ -39,7 +39,7 @@ export class AchievementController {
     return this.achievementService.create(authorId, payload);
   }
 
-  @Get('/')
+  @Get('published')
   findAllPublished(
     @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
   ) {
@@ -64,5 +64,17 @@ export class AchievementController {
   ) {
     const authorId = session?.user?.id;
     return this.achievementService.findAllRejeted(authorId, query?.type);
+  }
+
+  @Get('published/:id')
+  getPublishedAchievementById(@Param('id') achievementId: string) {
+    return this.achievementService.getPublishedAchievementById(achievementId);
+  }
+
+  @Get(':id')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  findById(@Param('id') achievementId: string) {
+    return this.achievementService.findById(achievementId);
   }
 }

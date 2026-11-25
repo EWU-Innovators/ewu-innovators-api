@@ -119,4 +119,32 @@ export class AchievementService {
   async findAllRejeted(authorId: string, type: AchievementQueryDto['type']) {
     return await this.findByStatus(authorId, 'REJECTED', type);
   }
+
+  async findById(achievementId: string) {
+    const achievement = await this.prisma.achievement.findUnique({
+      where: {
+        id: achievementId,
+      },
+    });
+
+    if (!achievement) {
+      throw new NotFoundException('Achievement not found');
+    }
+    return achievement;
+  }
+
+  async getPublishedAchievementById(achievementId: string) {
+    const achievement = await this.prisma.achievement.findUnique({
+      where: {
+        id: achievementId,
+        status: 'PUBLISHED',
+      },
+    });
+
+    if (!achievement) {
+      throw new NotFoundException('Achievement not found');
+    }
+
+    return achievement;
+  }
 }

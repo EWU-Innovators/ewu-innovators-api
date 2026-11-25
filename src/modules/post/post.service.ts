@@ -112,10 +112,10 @@ export class PostService {
     return await this.findByStatus(authorId, 'REJECTED');
   }
 
-  async findById(achievementId: string) {
+  async findById(postId: string) {
     const post = await this.prisma.post.findUnique({
       where: {
-        id: achievementId,
+        id: postId,
       },
     });
 
@@ -125,10 +125,10 @@ export class PostService {
     return post;
   }
 
-  async getPublishedPostById(achievementId: string) {
+  async getPublishedPostById(postId: string) {
     const post = await this.prisma.post.findUnique({
       where: {
-        id: achievementId,
+        id: postId,
         status: 'PUBLISHED',
       },
     });
