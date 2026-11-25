@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { PostService } from './post.service.js';
 import {
+  AllowAnonymous,
   AuthGuard,
   Session,
   type UserSession,
@@ -44,17 +45,17 @@ export class PostController {
   }
 
   @Get('pending')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['ADMIN', 'SUPER_ADMIN'])
-  findAllPending() {
-    return this.postService.findAllPending();
+  @UseGuards(AuthGuard)
+  findAllPending(@Session() session: UserSession) {
+    const authorId = session?.user?.id;
+    return this.postService.findAllPending(authorId);
   }
 
   @Get('rejected')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['ADMIN', 'SUPER_ADMIN'])
-  findAllRejected() {
-    return this.postService.findAllRejeted();
+  @UseGuards(AuthGuard)
+  findAllRejected(@Session() session: UserSession) {
+    const authorId = session?.user?.id;
+    return this.postService.findAllRejeted(authorId);
   }
 
   @Get(':id/published')
@@ -87,9 +88,9 @@ export class PostController {
   }
 
   @Delete(':id')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['ADMIN', 'SUPER_ADMIN'])
-  deletePost(@Param('id') postId: string) {
-    return this.postService.deletePost(postId);
+  @UseGuards(AuthGuard)
+  deletePost(@Param('id') postId: string, @Session() session: UserSession) {
+    const authorId = session?.user?.id;
+    return this.postService.deletePost(authorId, postId);
   }
 }

@@ -57,10 +57,35 @@ export class PostService {
     });
   }
 
-  async findAllPending() {
+  async findByStatus(authorId: string, status: ContentStatus) {
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    if (authorRole === 'ADMIN' || authorRole === 'SUPER_ADMIN') {
+      return await this.prisma.post.findMany({
+        where: {
+          status,
+        },
+        include: {
+          author: {
+            select: {
+              name: true,
+              email: true,
+              role: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
     return await this.prisma.post.findMany({
       where: {
-        status: 'PENDING',
+        status,
+        authorId,
       },
       include: {
         author: {
@@ -78,26 +103,13 @@ export class PostService {
       },
     });
   }
-  async findAllRejeted() {
-    return await this.prisma.post.findMany({
-      where: {
-        status: 'REJECTED',
-      },
-      include: {
-        author: {
-          select: {
-            name: true,
-            email: true,
-            role: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    });
+
+  async findAllPending(authorId: string) {
+    return await this.findByStatus(authorId, 'PENDING');
+  }
+
+  async findAllRejeted(authorId: string) {
+    return await this.findByStatus(authorId, 'REJECTED');
   }
 
   async findById(postId: string) {
@@ -161,16 +173,6 @@ export class PostService {
       data: {
         status: 'REJECTED',
         reasonForRejection: payload!.reasonForRejection,
-      },
-    });
-  }
-
-  async deletePost(postId: string) {
-    await this.findById(postId);
-
-    return await this.prisma.post.delete({
-      where: {
-        id: postId,
       },
     });
   }
