@@ -20,6 +20,8 @@ import {
   createPostSchema,
   type CreateRejectionDto,
   createRejectionSchema,
+  type UpdatePostDto,
+  updatePostSchema,
 } from './post.validation.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 
@@ -91,6 +93,17 @@ export class PostController {
     @Param('id') postId: string,
   ) {
     return this.postService.rejectPost(postId, payload);
+  }
+
+  @Patch(':id')
+  @UseGuards(AuthGuard)
+  edit(
+    @Body({ schema: updatePostSchema }) payload: UpdatePostDto,
+    @Param('id') postId: string,
+    @Session() session: UserSession,
+  ) {
+    const authorId = session?.user?.id;
+    return this.postService.edit(authorId, postId, payload);
   }
 
   @Delete(':id')

@@ -219,11 +219,17 @@ export class AchievementService {
     achievementId: string,
     payload: UpdateAchievementDto,
   ) {
-    const { slug: previousSlug } = await this.findById(achievementId);
+    const achievement = await this.findById(achievementId);
 
-    let baseSlug = previousSlug;
+    let baseSlug = achievement.slug;
     if (payload.title) {
       baseSlug = slug(payload.title);
+    }
+
+    if (createdById !== achievement.createdById) {
+      throw new ForbiddenException(
+        `You are not the author of this ${achievement.type.toLocaleLowerCase()}`,
+      );
     }
 
     return await this.prisma.achievement.update({
@@ -256,7 +262,7 @@ export class AchievementService {
     }
 
     throw new ForbiddenException(
-      "You are not the createdBy or you don't have the permission to delete this achievement or project",
+      `You are not the createdBy or you don't have the permission to delete this ${achievement.type.toLowerCase()}`,
     );
   }
 }
