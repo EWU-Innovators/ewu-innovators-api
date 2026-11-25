@@ -1,8 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserService } from '../user/user.service.js';
-import { CreateAchievementDto } from './achievement.validation.js';
-import { ContentStatus } from '../../generated/prisma/enums.js';
+import {
+  AchievementQueryDto,
+  CreateAchievementDto,
+} from './achievement.validation.js';
+import {
+  AchievementType,
+  ContentStatus,
+} from '../../generated/prisma/enums.js';
 import slug from 'slug';
 
 @Injectable()
@@ -30,10 +36,11 @@ export class AchievementService {
     });
   }
 
-  async findAllPublished() {
+  async findAllPublished(type: AchievementQueryDto['type']) {
     return await this.prisma.achievement.findMany({
       where: {
         status: 'PUBLISHED',
+        ...(type && { type }),
       },
       include: {
         createdBy: {
@@ -52,13 +59,18 @@ export class AchievementService {
     });
   }
 
-  async findByStatus(authorId: string, status: ContentStatus) {
+  async findByStatus(
+    authorId: string,
+    status: ContentStatus,
+    type: AchievementQueryDto['type'],
+  ) {
     const authorRole = await this.userService.getUserRole(authorId);
 
     if (authorRole === 'ADMIN' || authorRole === 'SUPER_ADMIN') {
       return await this.prisma.achievement.findMany({
         where: {
           status,
+          ...(type && { type }),
         },
         include: {
           createdBy: {
@@ -81,6 +93,7 @@ export class AchievementService {
       where: {
         status,
         createdById: authorId,
+        ...(type && { type }),
       },
       include: {
         createdBy: {
@@ -99,11 +112,11 @@ export class AchievementService {
     });
   }
 
-  async findAllPending(authorId: string) {
-    return await this.findByStatus(authorId, 'PENDING');
+  async findAllPending(authorId: string, type: AchievementQueryDto['type']) {
+    return await this.findByStatus(authorId, 'PENDING', type);
   }
 
-  async findAllRejeted(authorId: string) {
-    return await this.findByStatus(authorId, 'REJECTED');
+  async findAllRejeted(authorId: string, type: AchievementQueryDto['type']) {
+    return await this.findByStatus(authorId, 'REJECTED', type);
   }
 }

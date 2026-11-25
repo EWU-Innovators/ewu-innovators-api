@@ -73,8 +73,8 @@ export class PostController {
   @Patch(':id/approve')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['ADMIN', 'SUPER_ADMIN'])
-  approvePost(@Param('id') postId: string) {
-    return this.postService.approvePost(postId);
+  approvePost(@Param('id') achievementId: string) {
+    return this.postService.approvePost(achievementId);
   }
 
   @Patch(':id/reject')
@@ -82,15 +82,18 @@ export class PostController {
   @Roles(['ADMIN', 'SUPER_ADMIN'])
   rejectPost(
     @Body({ schema: createRejectionSchema }) payload: CreateRejectionDto,
-    @Param('id') postId: string,
+    @Param('id') achievementId: string,
   ) {
-    return this.postService.rejectPost(postId, payload);
+    return this.postService.rejectPost(achievementId, payload);
   }
 
   @Delete(':id')
   @UseGuards(AuthGuard)
-  deletePost(@Param('id') postId: string, @Session() session: UserSession) {
+  deletePost(
+    @Param('id') achievementId: string,
+    @Session() session: UserSession,
+  ) {
     const authorId = session?.user?.id;
-    return this.postService.deletePost(authorId, postId);
+    return this.postService.deletePost(authorId, achievementId);
   }
 }

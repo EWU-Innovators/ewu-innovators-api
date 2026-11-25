@@ -112,10 +112,10 @@ export class PostService {
     return await this.findByStatus(authorId, 'REJECTED');
   }
 
-  async findById(postId: string) {
+  async findById(achievementId: string) {
     const post = await this.prisma.post.findUnique({
       where: {
-        id: postId,
+        id: achievementId,
       },
     });
 
@@ -125,10 +125,10 @@ export class PostService {
     return post;
   }
 
-  async getPublishedPostById(postId: string) {
+  async getPublishedPostById(achievementId: string) {
     const post = await this.prisma.post.findUnique({
       where: {
-        id: postId,
+        id: achievementId,
         status: 'PUBLISHED',
       },
     });
@@ -140,8 +140,8 @@ export class PostService {
     return post;
   }
 
-  async approvePost(postId: string) {
-    const post = await this.findById(postId);
+  async approvePost(achievementId: string) {
+    const post = await this.findById(achievementId);
 
     if (post?.status === 'PUBLISHED') {
       throw new BadRequestException('The post is already published');
@@ -149,7 +149,7 @@ export class PostService {
 
     return this.prisma.post.update({
       where: {
-        id: postId,
+        id: achievementId,
         status: 'PENDING',
       },
       data: {
@@ -158,8 +158,8 @@ export class PostService {
     });
   }
 
-  async rejectPost(postId: string, payload: CreateRejectionDto) {
-    const post = await this.findById(postId);
+  async rejectPost(achievementId: string, payload: CreateRejectionDto) {
+    const post = await this.findById(achievementId);
 
     if (post?.status === 'REJECTED') {
       throw new BadRequestException('The post is already rejected');
@@ -167,7 +167,7 @@ export class PostService {
 
     return this.prisma.post.update({
       where: {
-        id: postId,
+        id: achievementId,
         status: 'PENDING',
       },
       data: {
@@ -177,8 +177,8 @@ export class PostService {
     });
   }
 
-  async deletePost(authorId: string, postId: string) {
-    const post = await this.findById(postId);
+  async deletePost(authorId: string, achievementId: string) {
+    const post = await this.findById(achievementId);
 
     const authorRole = await this.userService.getUserRole(authorId);
 
@@ -189,7 +189,7 @@ export class PostService {
     ) {
       return await this.prisma.post.delete({
         where: {
-          id: postId,
+          id: achievementId,
         },
       });
     }

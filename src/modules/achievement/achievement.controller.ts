@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
@@ -17,10 +18,10 @@ import {
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { AchievementService } from './achievement.service.js';
 import {
+  type AchievementQueryDto,
+  achievementQueryShcema,
   type CreateAchievementDto,
   createAchievementSchema,
-  type RejectAchievementDto,
-  rejectAchievementSchema,
 } from './achievement.validation.js';
 
 @Controller('achievements')
@@ -39,21 +40,29 @@ export class AchievementController {
   }
 
   @Get('/')
-  findAllPublished() {
-    return this.achievementService.findAllPublished();
+  findAllPublished(
+    @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
+  ) {
+    return this.achievementService.findAllPublished(query?.type);
   }
 
   @Get('pending')
   @UseGuards(AuthGuard)
-  findAllPending(@Session() session: UserSession) {
+  findAllPending(
+    @Session() session: UserSession,
+    @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
+  ) {
     const authorId = session?.user?.id;
-    return this.achievementService.findAllPending(authorId);
+    return this.achievementService.findAllPending(authorId, query?.type);
   }
 
   @Get('rejected')
   @UseGuards(AuthGuard)
-  findAllRejected(@Session() session: UserSession) {
+  findAllRejected(
+    @Session() session: UserSession,
+    @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
+  ) {
     const authorId = session?.user?.id;
-    return this.achievementService.findAllRejeted(authorId);
+    return this.achievementService.findAllRejeted(authorId, query?.type);
   }
 }

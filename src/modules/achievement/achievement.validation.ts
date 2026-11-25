@@ -50,6 +50,15 @@ export const rejectAchievementSchema = z
   })
   .strict();
 
+export const achievementQueryShcema = z
+  .object({
+    type: z.enum(AchievementType, {
+      error: 'Type must be ACHIEVEMENT or PROJECT',
+    }),
+  })
+  .partial();
+
 export type CreateAchievementDto = z.infer<typeof createAchievementSchema>;
 export type UpdateAchievementDto = z.infer<typeof updateAchievementSchema>;
 export type RejectAchievementDto = z.infer<typeof rejectAchievementSchema>;
+export type AchievementQueryDto = z.infer<typeof achievementQueryShcema>;
