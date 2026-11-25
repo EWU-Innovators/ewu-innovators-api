@@ -2,6 +2,15 @@
 
 A modular, production-grade RESTful backend for the **EWU Innovators Digital Platform**, built with **NestJS (ESM)**, **Prisma 7**, **PostgreSQL**, **Better Auth**, and **Cloudinary**.
 
+## About & Purpose
+
+**EWU Innovators** is the official digital hub for the East West University innovation and engineering community. This backend powers the platform's core operations with the following goals:
+
+- **Member Portfolios & Showcase:** Enable members to maintain public/private developer profiles and showcase their personal software or hardware projects.
+- **Team & Collaboration Management:** Organize specialized technical squads (e.g., Web Development, Robotics, Cyber Security) with scoped leadership (`LEAD` / `MEMBER`) permissions.
+- **Content & Achievements Hub:** Provide a moderated publishing pipeline for club announcements, technical articles, competition awards, and flagship team projects.
+- **Security-First Operations:** Enforce live database role verification and strict ownership boundaries across all administrative and member actions.
+
 ---
 
 ## Key Features & Architecture
