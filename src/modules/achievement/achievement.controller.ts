@@ -37,4 +37,9 @@ export class AchievementController {
     const authorId = session?.user?.id;
     return this.achievementService.create(authorId, payload);
   }
+
+  @Get('/')
+  findAllPublished() {
+    return this.achievementService.findAllPublished();
+  }
 }
