@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { PostService } from './post.service.js';
 import {
-  AllowAnonymous,
   AuthGuard,
   Session,
   type UserSession,

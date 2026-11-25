@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Delete,
-  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -28,7 +27,6 @@ import {
 import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
-import { TeamPosition } from '../../generated/prisma/enums.js';
 
 @Controller('teams')
 export class TeamController {

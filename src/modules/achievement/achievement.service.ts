@@ -10,11 +10,9 @@ import {
   AchievementQueryDto,
   CreateAchievementDto,
   RejectAchievementDto,
+  UpdateAchievementDto,
 } from './achievement.validation.js';
-import {
-  AchievementType,
-  ContentStatus,
-} from '../../generated/prisma/enums.js';
+import { ContentStatus } from '../../generated/prisma/enums.js';
 import slug from 'slug';
 
 @Injectable()
@@ -212,6 +210,30 @@ export class AchievementService {
       data: {
         status: 'REJECTED',
         reasonForRejection: payload!.reasonForRejection,
+      },
+    });
+  }
+
+  async edit(
+    createdById: string,
+    achievementId: string,
+    payload: UpdateAchievementDto,
+  ) {
+    const { slug: previousSlug } = await this.findById(achievementId);
+
+    let baseSlug = previousSlug;
+    if (payload.title) {
+      baseSlug = slug(payload.title);
+    }
+
+    return await this.prisma.achievement.update({
+      where: {
+        id: achievementId,
+        createdById,
+      },
+      data: {
+        ...payload,
+        slug: baseSlug,
       },
     });
   }

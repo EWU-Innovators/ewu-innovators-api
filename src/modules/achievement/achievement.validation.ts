@@ -37,7 +37,15 @@ export const createAchievementSchema = z
   .strict();
 
 export const updateAchievementSchema = createAchievementSchema
-  .omit({ status: true })
+  .omit({
+    status: true,
+    type: true,
+  })
+  .extend({
+    type: z.enum(AchievementType, {
+      error: 'Type can be ACHIEVEMENT or PROJECT',
+    }),
+  })
   .partial();
 
 export const rejectAchievementSchema = z

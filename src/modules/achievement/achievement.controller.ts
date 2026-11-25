@@ -24,6 +24,8 @@ import {
   createAchievementSchema,
   type RejectAchievementDto,
   rejectAchievementSchema,
+  type UpdateAchievementDto,
+  updateAchievementSchema,
 } from './achievement.validation.js';
 
 @Controller('achievements')
@@ -104,6 +106,17 @@ export class AchievementController {
     @Param('id') achievementId: string,
   ) {
     return this.achievementService.rejectAchievement(achievementId, payload);
+  }
+
+  @Patch(':id')
+  @UseGuards(AuthGuard)
+  edit(
+    @Body({ schema: updateAchievementSchema }) payload: UpdateAchievementDto,
+    @Param('id') achievementId: string,
+    @Session() session: UserSession,
+  ) {
+    const createdById = session?.user?.id;
+    return this.achievementService.edit(createdById, achievementId, payload);
   }
 
   @Delete(':id')
