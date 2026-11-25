@@ -1,130 +1,142 @@
+# EWU Innovators — Backend API
 
+A modular, production-grade RESTful backend for the **EWU Innovators Digital Platform**, built with **NestJS (ESM)**, **Prisma 7**, **PostgreSQL**, **Better Auth**, and **Cloudinary**.
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+---
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Key Features & Architecture
 
-## Description
+- **Modular Monolith (NestJS + Strict ESM):** Clean separation of concerns across `User`, `Profile`, `Team`, `Project`, `Post`, `Achievement`, `Cloudinary`, and `Upload` modules.
+- **Authentication (Better Auth):** Session-based authentication with `prismaAdapter`, custom database hooks for default role assignment and automatic profile creation, and configurable cookie attributes (`sameSite`, `httpOnly`, `secure`).
+- **Live-Database RBAC (`RolesGuard`):** Verifies user roles directly against PostgreSQL on every protected request to prevent stale session cookie privilege escalation.
+- **Team-Scoped Authorization (`TeamLeadOrAdminGuard`):** Grants global access to `SUPER_ADMIN` / `ADMIN` while scoping `TeamPosition.LEAD` permissions strictly to their assigned team.
+- **Content Moderation Workflow:** Multi-stage `PENDING` → `PUBLISHED` / `REJECTED` (with `reasonForRejection`) workflow for `Post` and `Achievement` modules, plus creator-only edit protection.
+- **Type-Safe Validation:** Strict `Zod` schemas (`StandardSchemaValidationPipe`) across all incoming DTOs and query parameters.
+- **Media Streaming Pipeline:** Native Node.js `node:stream` (`Readable.from`) piped directly to **Cloudinary** with domain-partitioned folders (`users`, `posts`, `banners`, `projects`, `achievements`).
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Tech Stack
 
-```bash
-$ npm install
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | NestJS (TypeScript, ESM) |
+| **ORM & Database** | Prisma 7 + PostgreSQL (Supabase) |
+| **Authentication** | Better Auth (`@thallesp/nestjs-better-auth`) |
+| **Validation** | Zod |
+| **Media Storage** | Cloudinary + Multer |
+| **Linter & Testing** | Oxlint (`--type-aware`), Vitest / Supertest |
+
+---
+
+## Database ERD
+
+![EWU Innovators Database ERD](./docs/erd.svg)
+
+---
+
+## Project Structure
+
+```text
+src/
+├── common/
+│   ├── decorators/
+│   │   └── roles/                 # @Roles() decorator
+│   ├── guards/
+│   │   ├── roles/                 # RolesGuard (live DB verification)
+│   │   └── team-lead-or-admin/    # TeamLeadOrAdminGuard (team-scoped RBAC)
+│   └── interceptors/
+│       └── response/              # Global ResponseInterceptor
+├── generated/
+│   └── prisma/                    # Prisma 7 generated client & enums
+├── lib/
+│   ├── auth.ts                    # Better Auth configuration & DB hooks
+│   └── prisma.ts                  # Prisma Client instance
+├── modules/
+│   ├── achievement/               # Club/team achievements & flagship projects
+│   ├── cloudinary/                # Global Cloudinary provider & stream service
+│   ├── post/                      # News, articles & moderation workflow
+│   ├── prisma/                    # Global PrismaModule & PrismaService
+│   ├── profile/                   # Member public/private portfolios
+│   ├── project/                   # Personal member projects
+│   ├── role/                      # Role lookup service
+│   ├── team/                      # Teams & TeamMembership management
+│   ├── upload/                    # Image upload endpoints
+│   └── user/                      # User management & defensive admin actions
+├── app.controller.ts
+├── app.module.ts
+├── app.service.ts
+└── main.ts
 ```
 
-## Compile and run the project
+---
 
+## Getting Started
+
+### 1. Clone & Install
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone <repository-url>
+cd ewu-innovators-server
+npm install
 ```
 
-## Run tests
+### 2. Environment Variables
+Create a `.env` file in the root directory:
 
-```bash
-# unit tests
-$ npm run test
+```env
+# Database (Prisma 7)
+DATABASE_URL="postgresql://user:password@host:6543/postgres?pgbouncer=true"
+DIRECT_URL="postgresql://user:password@host:5432/postgres"
 
-# e2e tests
-$ npm run test:e2e
+# Better Auth
+BETTER_AUTH_SECRET="your_secure_random_secret"
+BETTER_AUTH_URL="http://localhost:5000"
 
-# test coverage
-$ npm run test:cov
+# Cloudinary
+CLOUDINARY_CLOUD_NAME="your_cloud_name"
+CLOUDINARY_API_KEY="your_api_key"
+CLOUDINARY_API_SECRET="your_api_secret"
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+### 3. Database Setup & Seeding
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma migrate deploy
+npx prisma generate
+npx tsx prisma/seed.ts
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
+### 4. Run the Application
 ```bash
-$ npx @nestjs/observe link
+# Development
+npm run start:dev
+
+# Production build & run
+npm run build
+npm run start:prod
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+---
 
-Or do it by hand:
+## API Overview (Prefix: `/api/v1`)
+
+| Module | Base Route | Highlights |
+| :--- | :--- | :--- |
+| **Auth** | `/api/v1/auth/*` | Sign-up, sign-in, sign-out, session management (Better Auth) |
+| **Users** | `/api/v1/users` | Admin user listing, role/status updates, self-action protections |
+| **Profiles** | `/api/v1/profiles` | Public portfolio by `:username`, authenticated `/me` updates |
+| **Teams** | `/api/v1/teams` | Team CRUD, member assignment, position updates (`LEAD` / `MEMBER`) |
+| **Projects** | `/api/v1/projects` | Personal member projects, featured toggle, soft-guarded viewing |
+| **Posts** | `/api/v1/posts` | Published feed, creator-only edit, admin approve/reject/delete |
+| **Achievements** | `/api/v1/achievements` | `?type=ACHIEVEMENT\|PROJECT` filtering, moderation & team showcase |
+| **Upload** | `/api/v1/upload` | Role-protected endpoints for `user-image`, `post-image`, `banner-image`, `project-image`, `achievement-image` |
+
+---
+
+## Scripts
 
 ```bash
-$ npm install @nestjs/observe
+npm run build       # Compile NestJS project
+npm run lint        # Run Oxlint with type-aware rules
+npm run test        # Run unit tests
+npm run test:e2e    # Run end-to-end tests
 ```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
