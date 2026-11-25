@@ -1,4 +1,40 @@
-import { Controller } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+import {
+  AuthGuard,
+  Session,
+  type UserSession,
+} from '@thallesp/nestjs-better-auth';
+import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
+import { AchievementService } from './achievement.service.js';
+import {
+  type CreateAchievementDto,
+  createAchievementSchema,
+  type RejectAchievementDto,
+  rejectAchievementSchema,
+} from './achievement.validation.js';
 
 @Controller('achievements')
-export class AchievementController {}
+export class AchievementController {
+  constructor(private readonly achievementService: AchievementService) {}
+
+  @Post('/')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  create(
+    @Body({ schema: createAchievementSchema }) payload: CreateAchievementDto,
+    @Session() session: UserSession,
+  ) {
+    const authorId = session?.user?.id;
+    return this.achievementService.create(authorId, payload);
+  }
+}
