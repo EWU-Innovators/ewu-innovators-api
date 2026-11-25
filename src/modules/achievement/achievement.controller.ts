@@ -37,8 +37,8 @@ export class AchievementController {
     @Body({ schema: createAchievementSchema }) payload: CreateAchievementDto,
     @Session() session: UserSession,
   ) {
-    const authorId = session?.user?.id;
-    return this.achievementService.create(authorId, payload);
+    const createdById = session?.user?.id;
+    return this.achievementService.create(createdById, payload);
   }
 
   @Get('published')
@@ -54,8 +54,8 @@ export class AchievementController {
     @Session() session: UserSession,
     @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
   ) {
-    const authorId = session?.user?.id;
-    return this.achievementService.findAllPending(authorId, query?.type);
+    const createdById = session?.user?.id;
+    return this.achievementService.findAllPending(createdById, query?.type);
   }
 
   @Get('rejected')
@@ -64,8 +64,8 @@ export class AchievementController {
     @Session() session: UserSession,
     @Query({ schema: achievementQueryShcema }) query: AchievementQueryDto,
   ) {
-    const authorId = session?.user?.id;
-    return this.achievementService.findAllRejeted(authorId, query?.type);
+    const createdById = session?.user?.id;
+    return this.achievementService.findAllRejeted(createdById, query?.type);
   }
 
   @Get('published/:id')
@@ -95,5 +95,18 @@ export class AchievementController {
     @Param('id') achievementId: string,
   ) {
     return this.achievementService.rejectAchievement(achievementId, payload);
+  }
+
+  @Delete(':id')
+  @UseGuards(AuthGuard)
+  deletePost(
+    @Param('id') achievementId: string,
+    @Session() session: UserSession,
+  ) {
+    const createdById = session?.user?.id;
+    return this.achievementService.deleteAchievement(
+      createdById,
+      achievementId,
+    );
   }
 }

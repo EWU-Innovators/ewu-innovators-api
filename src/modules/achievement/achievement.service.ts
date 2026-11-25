@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -23,11 +24,11 @@ export class AchievementService {
     private readonly userService: UserService,
   ) {}
 
-  async create(authorId: string, payload: CreateAchievementDto) {
-    const authorRole = await this.userService.getUserRole(authorId);
+  async create(createdById: string, payload: CreateAchievementDto) {
+    const createdByRole = await this.userService.getUserRole(createdById);
 
     let achievementStatus: ContentStatus = 'PENDING';
-    if (authorRole === 'SUPER_ADMIN' || authorRole === 'ADMIN') {
+    if (createdByRole === 'SUPER_ADMIN' || createdByRole === 'ADMIN') {
       achievementStatus = 'PUBLISHED';
     }
 
@@ -36,7 +37,7 @@ export class AchievementService {
         ...payload,
         status: achievementStatus,
         slug: slug(payload.title),
-        createdById: authorId,
+        createdById: createdById,
       },
     });
   }
@@ -65,13 +66,13 @@ export class AchievementService {
   }
 
   async findByStatus(
-    authorId: string,
+    createdById: string,
     status: ContentStatus,
     type: AchievementQueryDto['type'],
   ) {
-    const authorRole = await this.userService.getUserRole(authorId);
+    const createdByRole = await this.userService.getUserRole(createdById);
 
-    if (authorRole === 'ADMIN' || authorRole === 'SUPER_ADMIN') {
+    if (createdByRole === 'ADMIN' || createdByRole === 'SUPER_ADMIN') {
       return await this.prisma.achievement.findMany({
         where: {
           status,
@@ -97,7 +98,7 @@ export class AchievementService {
     return await this.prisma.achievement.findMany({
       where: {
         status,
-        createdById: authorId,
+        createdById: createdById,
         ...(type && { type }),
       },
       include: {
@@ -117,12 +118,12 @@ export class AchievementService {
     });
   }
 
-  async findAllPending(authorId: string, type: AchievementQueryDto['type']) {
-    return await this.findByStatus(authorId, 'PENDING', type);
+  async findAllPending(createdById: string, type: AchievementQueryDto['type']) {
+    return await this.findByStatus(createdById, 'PENDING', type);
   }
 
-  async findAllRejeted(authorId: string, type: AchievementQueryDto['type']) {
-    return await this.findByStatus(authorId, 'REJECTED', type);
+  async findAllRejeted(createdById: string, type: AchievementQueryDto['type']) {
+    return await this.findByStatus(createdById, 'REJECTED', type);
   }
 
   async findById(achievementId: string) {
@@ -191,5 +192,27 @@ export class AchievementService {
         reasonForRejection: payload!.reasonForRejection,
       },
     });
+  }
+
+  async deleteAchievement(createdById: string, achievementId: string) {
+    const achievement = await this.findById(achievementId);
+
+    const createdByRole = await this.userService.getUserRole(createdById);
+
+    if (
+      createdByRole === 'ADMIN' ||
+      createdByRole === 'SUPER_ADMIN' ||
+      createdById === achievement.createdById
+    ) {
+      return await this.prisma.achievement.delete({
+        where: {
+          id: achievementId,
+        },
+      });
+    }
+
+    throw new ForbiddenException(
+      "You are not the createdBy or you don't have the permission to delete this achievement or project",
+    );
   }
 }

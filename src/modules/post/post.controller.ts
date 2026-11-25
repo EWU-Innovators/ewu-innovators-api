@@ -89,11 +89,8 @@ export class PostController {
 
   @Delete(':id')
   @UseGuards(AuthGuard)
-  deletePost(
-    @Param('id') achievementId: string,
-    @Session() session: UserSession,
-  ) {
+  deletePost(@Param('id') postId: string, @Session() session: UserSession) {
     const authorId = session?.user?.id;
-    return this.postService.deletePost(authorId, achievementId);
+    return this.postService.deletePost(authorId, postId);
   }
 }
