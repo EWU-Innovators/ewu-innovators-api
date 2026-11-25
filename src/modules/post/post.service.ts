@@ -5,7 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreatePostDto, CreateRejectionDto } from './post.validation.js';
+import {
+  CreatePostDto,
+  CreateRejectionDto,
+  UpdatePostDto,
+} from './post.validation.js';
 import slug from 'slug';
 import { UserService } from '../user/user.service.js';
 import { ContentStatus } from '../../generated/prisma/enums.js';
@@ -31,6 +35,25 @@ export class PostService {
         status: postStatus,
         slug: slug(payload.title),
         authorId,
+      },
+    });
+  }
+
+  async findAll() {
+    return await this.prisma.post.findMany({
+      include: {
+        author: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
   }
@@ -140,8 +163,8 @@ export class PostService {
     return post;
   }
 
-  async approvePost(postId: string) {
-    const post = await this.findById(postId);
+  async approvePost(achievementId: string) {
+    const post = await this.findById(achievementId);
 
     if (post?.status === 'PUBLISHED') {
       throw new BadRequestException('The post is already published');
@@ -149,7 +172,7 @@ export class PostService {
 
     return this.prisma.post.update({
       where: {
-        id: postId,
+        id: achievementId,
         status: 'PENDING',
       },
       data: {
@@ -173,6 +196,29 @@ export class PostService {
       data: {
         status: 'REJECTED',
         reasonForRejection: payload!.reasonForRejection,
+      },
+    });
+  }
+
+  async edit(authorId: string, postId: string, payload: UpdatePostDto) {
+    const post = await this.findById(postId);
+
+    let baseSlug = post.slug;
+    if (payload.title) {
+      baseSlug = slug(payload.title);
+    }
+
+    if (authorId !== post.authorId) {
+      throw new ForbiddenException('You are not the author of this post');
+    }
+    return await this.prisma.post.update({
+      where: {
+        id: postId,
+        authorId,
+      },
+      data: {
+        ...payload,
+        slug: baseSlug,
       },
     });
   }

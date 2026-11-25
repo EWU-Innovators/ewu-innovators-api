@@ -6,7 +6,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ProjectService } from './project.service.js';
@@ -31,7 +30,7 @@ export class ProjectController {
 
   @Get('me')
   @UseGuards(AuthGuard)
-  findAll(@Session() session: UserSession, @Query('featured') query: string) {
+  findAll(@Session() session: UserSession) {
     const myId = session?.user?.id;
 
     return this.projectService.findAll(myId);
