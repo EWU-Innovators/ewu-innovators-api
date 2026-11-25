@@ -31,18 +31,9 @@ export class ProfileService {
       where: {
         username,
       },
-      select: {
-        id: true,
-        fullName: true,
-        bio: true,
-        studentId: true,
-        username: true,
-        socialLinks: true,
-        designation: true,
-        isPublic: true,
+      include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {

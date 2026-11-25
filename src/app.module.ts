@@ -13,6 +13,7 @@ import { TeamModule } from './modules/team/team.module.js';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
 import { UploadModule } from './modules/upload/upload.module.js';
 import { ProjectModule } from './modules/project/project.module.js';
+import { AchievementModule } from './modules/achievement/achievement.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { ProjectModule } from './modules/project/project.module.js';
     CloudinaryModule,
     UploadModule,
     ProjectModule,
+    AchievementModule,
   ],
   controllers: [AppController],
   providers: [AppService],

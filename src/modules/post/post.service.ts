@@ -1,4 +1,201 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreatePostDto, CreateRejectionDto } from './post.validation.js';
+import slug from 'slug';
+import { UserService } from '../user/user.service.js';
+import { ContentStatus } from '../../generated/prisma/enums.js';
 
 @Injectable()
-export class PostService {}
+export class PostService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly userService: UserService,
+  ) {}
+
+  async create(authorId: string, payload: CreatePostDto) {
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    let postStatus: ContentStatus = 'PENDING';
+    if (authorRole === 'SUPER_ADMIN' || authorRole === 'ADMIN') {
+      postStatus = 'PUBLISHED';
+    }
+
+    return await this.prisma.post.create({
+      data: {
+        ...payload,
+        status: postStatus,
+        slug: slug(payload.title),
+        authorId,
+      },
+    });
+  }
+
+  async findAllPublished() {
+    return await this.prisma.post.findMany({
+      where: {
+        status: 'PUBLISHED',
+      },
+      include: {
+        author: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async findByStatus(authorId: string, status: ContentStatus) {
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    if (authorRole === 'ADMIN' || authorRole === 'SUPER_ADMIN') {
+      return await this.prisma.post.findMany({
+        where: {
+          status,
+        },
+        include: {
+          author: {
+            select: {
+              name: true,
+              email: true,
+              role: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    return await this.prisma.post.findMany({
+      where: {
+        status,
+        authorId,
+      },
+      include: {
+        author: {
+          select: {
+            name: true,
+            email: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async findAllPending(authorId: string) {
+    return await this.findByStatus(authorId, 'PENDING');
+  }
+
+  async findAllRejeted(authorId: string) {
+    return await this.findByStatus(authorId, 'REJECTED');
+  }
+
+  async findById(postId: string) {
+    const post = await this.prisma.post.findUnique({
+      where: {
+        id: postId,
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+    return post;
+  }
+
+  async getPublishedPostById(postId: string) {
+    const post = await this.prisma.post.findUnique({
+      where: {
+        id: postId,
+        status: 'PUBLISHED',
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    return post;
+  }
+
+  async approvePost(postId: string) {
+    const post = await this.findById(postId);
+
+    if (post?.status === 'PUBLISHED') {
+      throw new BadRequestException('The post is already published');
+    }
+
+    return this.prisma.post.update({
+      where: {
+        id: postId,
+        status: 'PENDING',
+      },
+      data: {
+        status: 'PUBLISHED',
+      },
+    });
+  }
+
+  async rejectPost(postId: string, payload: CreateRejectionDto) {
+    const post = await this.findById(postId);
+
+    if (post?.status === 'REJECTED') {
+      throw new BadRequestException('The post is already rejected');
+    }
+
+    return this.prisma.post.update({
+      where: {
+        id: postId,
+        status: 'PENDING',
+      },
+      data: {
+        status: 'REJECTED',
+        reasonForRejection: payload!.reasonForRejection,
+      },
+    });
+  }
+
+  async deletePost(authorId: string, postId: string) {
+    const post = await this.findById(postId);
+
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    if (
+      authorRole === 'ADMIN' ||
+      authorRole === 'SUPER_ADMIN' ||
+      authorId === post.authorId
+    ) {
+      return await this.prisma.post.delete({
+        where: {
+          id: postId,
+        },
+      });
+    }
+
+    throw new ForbiddenException(
+      "You are not the author or you don't have the permission to delete this post",
+    );
+  }
+}

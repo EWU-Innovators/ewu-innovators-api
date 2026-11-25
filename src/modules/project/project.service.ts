@@ -17,7 +17,6 @@ export class ProjectService {
       include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {
@@ -40,7 +39,6 @@ export class ProjectService {
       include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {
@@ -64,10 +62,6 @@ export class ProjectService {
   async getProjectById(projectId: string, myId: string) {
     const project = await this.findById(projectId);
 
-    if (!project) {
-      throw new NotFoundException('Project not found');
-    }
-
     if (!project.isFeatured && project.userId !== myId) {
       throw new ForbiddenException(
         "You can't see another user's unfeatured project",
@@ -85,7 +79,6 @@ export class ProjectService {
       include: {
         user: {
           select: {
-            id: true,
             email: true,
             image: true,
             role: {
