@@ -77,4 +77,11 @@ export class AchievementController {
   findById(@Param('id') achievementId: string) {
     return this.achievementService.findById(achievementId);
   }
+
+  @Patch(':id/approve')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  approvePost(@Param('id') achievementId: string) {
+    return this.achievementService.approveAchievement(achievementId);
+  }
 }

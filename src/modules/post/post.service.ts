@@ -158,8 +158,8 @@ export class PostService {
     });
   }
 
-  async rejectPost(achievementId: string, payload: CreateRejectionDto) {
-    const post = await this.findById(achievementId);
+  async rejectPost(postId: string, payload: CreateRejectionDto) {
+    const post = await this.findById(postId);
 
     if (post?.status === 'REJECTED') {
       throw new BadRequestException('The post is already rejected');
@@ -167,7 +167,7 @@ export class PostService {
 
     return this.prisma.post.update({
       where: {
-        id: achievementId,
+        id: postId,
         status: 'PENDING',
       },
       data: {
@@ -177,8 +177,8 @@ export class PostService {
     });
   }
 
-  async deletePost(authorId: string, achievementId: string) {
-    const post = await this.findById(achievementId);
+  async deletePost(authorId: string, postId: string) {
+    const post = await this.findById(postId);
 
     const authorRole = await this.userService.getUserRole(authorId);
 
@@ -189,7 +189,7 @@ export class PostService {
     ) {
       return await this.prisma.post.delete({
         where: {
-          id: achievementId,
+          id: postId,
         },
       });
     }

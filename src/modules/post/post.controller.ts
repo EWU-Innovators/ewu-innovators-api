@@ -73,8 +73,8 @@ export class PostController {
   @Patch(':id/approve')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['ADMIN', 'SUPER_ADMIN'])
-  approvePost(@Param('id') achievementId: string) {
-    return this.postService.approvePost(achievementId);
+  approvePost(@Param('id') postId: string) {
+    return this.postService.approvePost(postId);
   }
 
   @Patch(':id/reject')

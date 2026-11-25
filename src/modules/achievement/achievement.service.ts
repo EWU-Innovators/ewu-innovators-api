@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserService } from '../user/user.service.js';
 import {
@@ -146,5 +150,23 @@ export class AchievementService {
     }
 
     return achievement;
+  }
+
+  async approveAchievement(achievementId: string) {
+    const achievement = await this.findById(achievementId);
+
+    if (achievement?.status === 'PUBLISHED') {
+      throw new BadRequestException('The achievement is already published');
+    }
+
+    return this.prisma.achievement.update({
+      where: {
+        id: achievementId,
+        status: 'PENDING',
+      },
+      data: {
+        status: 'PUBLISHED',
+      },
+    });
   }
 }
