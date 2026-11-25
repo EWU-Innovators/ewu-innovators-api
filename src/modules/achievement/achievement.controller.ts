@@ -1,4 +1,4 @@
 import { Controller } from '@nestjs/common';
 
-@Controller('achievement')
+@Controller('achievements')
 export class AchievementController {}
