@@ -11,6 +11,8 @@ A modular, production-grade RESTful backend for the **EWU Innovators Digital Pla
 - **Content & Achievements Hub:** Provide a moderated publishing pipeline for club announcements, technical articles, competition awards, and flagship team projects.
 - **Security-First Operations:** Enforce live database role verification and strict ownership boundaries across all administrative and member actions.
 
+> **Documentation:** For a detailed breakdown of all modules, role-based permissions, and business logic, view the [Module & Logic Documentation (PDF)](./docs/project-documentation.pdf).
+
 ---
 
 ## Key Features & Architecture
