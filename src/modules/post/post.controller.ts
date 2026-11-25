@@ -82,9 +82,9 @@ export class PostController {
   @Roles(['ADMIN', 'SUPER_ADMIN'])
   rejectPost(
     @Body({ schema: createRejectionSchema }) payload: CreateRejectionDto,
-    @Param('id') achievementId: string,
+    @Param('id') postId: string,
   ) {
-    return this.postService.rejectPost(achievementId, payload);
+    return this.postService.rejectPost(postId, payload);
   }
 
   @Delete(':id')

@@ -8,6 +8,7 @@ import { UserService } from '../user/user.service.js';
 import {
   AchievementQueryDto,
   CreateAchievementDto,
+  RejectAchievementDto,
 } from './achievement.validation.js';
 import {
   AchievementType,
@@ -166,6 +167,28 @@ export class AchievementService {
       },
       data: {
         status: 'PUBLISHED',
+      },
+    });
+  }
+
+  async rejectAchievement(
+    achievementId: string,
+    payload: RejectAchievementDto,
+  ) {
+    const achievement = await this.findById(achievementId);
+
+    if (achievement?.status === 'REJECTED') {
+      throw new BadRequestException('The achievement is already rejected');
+    }
+
+    return this.prisma.achievement.update({
+      where: {
+        id: achievementId,
+        status: 'PENDING',
+      },
+      data: {
+        status: 'REJECTED',
+        reasonForRejection: payload!.reasonForRejection,
       },
     });
   }

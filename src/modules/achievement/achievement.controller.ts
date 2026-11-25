@@ -22,6 +22,8 @@ import {
   achievementQueryShcema,
   type CreateAchievementDto,
   createAchievementSchema,
+  type RejectAchievementDto,
+  rejectAchievementSchema,
 } from './achievement.validation.js';
 
 @Controller('achievements')
@@ -83,5 +85,15 @@ export class AchievementController {
   @Roles(['ADMIN', 'SUPER_ADMIN'])
   approvePost(@Param('id') achievementId: string) {
     return this.achievementService.approveAchievement(achievementId);
+  }
+
+  @Patch(':id/reject')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  rejectPost(
+    @Body({ schema: rejectAchievementSchema }) payload: RejectAchievementDto,
+    @Param('id') achievementId: string,
+  ) {
+    return this.achievementService.rejectAchievement(achievementId, payload);
   }
 }
