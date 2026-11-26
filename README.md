@@ -11,7 +11,10 @@ A modular, production-grade RESTful backend for the **EWU Innovators Digital Pla
 - **Content & Achievements Hub:** Provide a moderated publishing pipeline for club announcements, technical articles, competition awards, and flagship team projects.
 - **Security-First Operations:** Enforce live database role verification and strict ownership boundaries across all administrative and member actions.
 
-> **Documentation:** For a detailed breakdown of all modules, role-based permissions, and business logic, view the [Module & Logic Documentation (PDF)](./docs/project-documentation.pdf).
+> **Documentation & API Testing:**
+> - [Module & Logic Documentation (PDF)](./docs/project-documentation.pdf)
+> - [Full API Endpoint Reference](./docs/API_DOCS.md)
+> - [Postman Collection (Exported & Tested)](./docs/EWU%20Innovators.postman_collection.json) — Import into Postman to test all endpoints locally.
 
 ---
 
@@ -36,7 +39,7 @@ A modular, production-grade RESTful backend for the **EWU Innovators Digital Pla
 | **Authentication** | Better Auth (`@thallesp/nestjs-better-auth`) |
 | **Validation** | Zod |
 | **Media Storage** | Cloudinary + Multer |
-| **Linter & Testing** | Oxlint (`--type-aware`), Vitest / Supertest |
+| **Linter & Testing** | Oxlint (`--type-aware`), Vitest / Supertest, Postman |
 
 ---
 
