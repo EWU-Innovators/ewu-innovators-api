@@ -400,7 +400,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"name\": \"Nafis\",\n    \"email\": \"tm.fuad05@gmail.com\",\n    \"password\": \"Nafis.Fuad#2907\"\n}"
+                            "raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"member@ewuinnovators.com\",\n    \"password\": \"StrongPassword#2026\"\n}"
                         },
                         "url": {
                             "raw": "http://localhost:3000/api/v1/profiles",
@@ -455,7 +455,7 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "http://localhost:3000/api/v1/profiles/nafu2907",
+                            "raw": "http://localhost:3000/api/v1/profiles/johndoe",
                             "protocol": "http",
                             "host": [
                                 "localhost"
@@ -465,7 +465,7 @@
                                 "api",
                                 "v1",
                                 "profiles",
-                                "nafu2907"
+                                "johndoe"
                             ]
                         }
                     },
