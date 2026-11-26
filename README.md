@@ -13,7 +13,6 @@ A modular, production-grade RESTful backend for the **EWU Innovators Digital Pla
 
 > **Documentation & API Testing:**
 > - [Module & Logic Documentation (PDF)](./docs/project-documentation.pdf)
-> - [Full API Endpoint Reference](./docs/API_DOCS.md)
 > - [Postman Collection (Exported & Tested)](./docs/EWU%20Innovators.postman_collection.json) — Import into Postman to test all endpoints locally.
 
 ---
