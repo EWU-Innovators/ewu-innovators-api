@@ -10,6 +10,7 @@ export const updateProfileSchema = z
       .string()
       .trim()
       .min(3, { error: 'Username must be at least 3 characters long' }),
+    image: z.url({ error: 'Give a valid image url' }),
     studentId: z.string().length(13, {
       error: 'Invalid Student ID format. Example: 2026-2-60-211',
     }),

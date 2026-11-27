@@ -11,13 +11,30 @@ export class ProfileService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll() {
-    return await this.prisma.profile.findMany({});
+    return await this.prisma.profile.findMany({
+      include: {
+        user: {
+          select: {
+            email: true,
+            image: true,
+          },
+        },
+      },
+    });
   }
 
   async findMyProfile(userId: string) {
     const profile = await this.prisma.profile.findUnique({
       where: {
         userId,
+      },
+      include: {
+        user: {
+          select: {
+            email: true,
+            image: true,
+          },
+        },
       },
     });
     if (!profile) {
@@ -36,12 +53,6 @@ export class ProfileService {
           select: {
             email: true,
             image: true,
-            role: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
           },
         },
         projects: true,
@@ -84,6 +95,12 @@ export class ProfileService {
         socialLinks: payload?.socialLinks ?? {},
         bio: payload?.bio,
         isPublic: payload?.isPublic,
+        user: {
+          update: {
+            name: payload?.fullName,
+            image: payload?.image,
+          },
+        },
       },
     });
   }
