@@ -84,6 +84,12 @@ export class ProfileService {
         socialLinks: payload?.socialLinks ?? {},
         bio: payload?.bio,
         isPublic: payload?.isPublic,
+        user: {
+          update: {
+            name: payload?.fullName,
+            image: payload?.image,
+          },
+        },
       },
     });
   }
