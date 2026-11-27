@@ -51,6 +51,10 @@ export class UserService {
     return user;
   }
 
+  async getMyUserData(userId: string) {
+    return await this.findById(userId);
+  }
+
   async getUserRole(userId: string) {
     const user = await this.findById(userId);
 

@@ -33,6 +33,13 @@ export class UserController {
     return this.userService.findAll();
   }
 
+  @Get('me')
+  @UseGuards(AuthGuard)
+  getMyUserData(@Session() session: UserSession) {
+    const userId = session?.user?.id;
+    return this.userService.getMyUserData(userId);
+  }
+
   @Get(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
