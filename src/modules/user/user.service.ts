@@ -230,12 +230,9 @@ export class UserService {
 
     const token = randomBytes(32).toString('hex');
 
-    const { id: roleId } = await this.roleService.findRoleByName('MEMBER');
-
     await this.prisma.invitation.create({
       data: {
         email: payload.email,
-        roleId,
         token,
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
@@ -279,7 +276,6 @@ export class UserService {
         name: payload.name,
         email: payload.email,
         password: payload.password,
-        roleId: invitation?.roleId,
       },
     });
 
