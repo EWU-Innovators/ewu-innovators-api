@@ -233,7 +233,7 @@ model Achievement {
 model Invitation {
   id        String   @id @default(uuid())
   email     String   @unique
-  roleId    String?
+  roleId    String
   token     String   @unique
   expiresAt DateTime
   isUsed    Boolean  @default(false)

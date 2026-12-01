@@ -8,7 +8,7 @@ export class RoleService {
   async findRoleByName(name: string) {
     const result = await this.prisma.role.findUnique({
       where: {
-        name: name,
+        name,
       },
     });
 

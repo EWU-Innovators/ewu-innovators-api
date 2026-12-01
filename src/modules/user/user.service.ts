@@ -2,17 +2,22 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoleService } from '../role/role.service.js';
 import { type AccountStatus } from '../../generated/prisma/enums.js';
+import { AcceptInvitationDto, CreateInvitationDto } from './user.validation.js';
+import { randomBytes } from 'node:crypto';
+import { MailService } from '../mail/mail.service.js';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly roleService: RoleService,
+    private readonly mailService: MailService,
   ) {}
 
   async findAll() {
@@ -179,4 +184,56 @@ export class UserService {
       },
     });
   }
+
+  async findInvitationByEmail(email: string) {
+    return await this.prisma.invitation.findUnique({
+      where: {
+        email,
+      },
+    });
+  }
+
+  async findAllInvitation() {
+    return await this.prisma.invitation.findMany({});
+  }
+
+  async sendInvitation(payload: CreateInvitationDto) {
+    const invitation = await this.findInvitationByEmail(payload.email);
+
+    if (invitation) {
+      if (!invitation.isUsed)
+        throw new ConflictException('Invitation already send to this email');
+
+      throw new ConflictException('Already accepted your invitation');
+    }
+
+    const token = randomBytes(32).toString('hex');
+
+    const { id: roleId } = await this.roleService.findRoleByName('MEMBER');
+
+    await this.prisma.invitation.create({
+      data: {
+        email: payload.email,
+        roleId,
+        token,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      },
+    });
+
+    const url = `${process.env.FRONTEND_URL}/accept-invitation?token=${token}`;
+
+    try {
+      await this.mailService.sendInviteEmail(payload.email, url);
+    } catch (error: any) {
+      console.error('EMAIL SEND ERROR:', error);
+      await this.prisma.invitation.delete({
+        where: {
+          email: payload.email,
+        },
+      });
+      throw new InternalServerErrorException('Failed to send invitation email');
+    }
+  }
+
+  async acceptInvitation(payload: AcceptInvitationDto) {}
 }
