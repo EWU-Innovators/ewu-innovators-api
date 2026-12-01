@@ -11,6 +11,7 @@ import { type AccountStatus } from '../../generated/prisma/enums.js';
 import { AcceptInvitationDto, CreateInvitationDto } from './user.validation.js';
 import { randomBytes } from 'node:crypto';
 import { MailService } from '../mail/mail.service.js';
+import { auth } from '../../lib/auth.js';
 
 @Injectable()
 export class UserService {
@@ -46,6 +47,20 @@ export class UserService {
             name: true,
           },
         },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User is not found');
+    }
+
+    return user;
+  }
+
+  async findByEmail(email: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email,
       },
     });
 
@@ -233,7 +248,43 @@ export class UserService {
       });
       throw new InternalServerErrorException('Failed to send invitation email');
     }
+    return { message: 'Invitation sent' };
   }
 
-  async acceptInvitation(payload: AcceptInvitationDto) {}
+  async acceptInvitation(payload: AcceptInvitationDto) {
+    const invitation = await this.findInvitationByEmail(payload.email);
+
+    if (invitation?.email !== payload.email) {
+      throw new ForbiddenException("We didn't send you member invitation");
+    }
+    if (invitation?.isUsed) {
+      throw new ForbiddenException('Invitation already accepted');
+    }
+    if (invitation!.expiresAt < new Date()) {
+      throw new ForbiddenException('Invitation time expired');
+    }
+
+    if (payload.token !== invitation?.token) {
+      throw new ForbiddenException('Invalid token');
+    }
+
+    await auth.api.signUpEmail({
+      body: {
+        name: payload.name,
+        email: payload.email,
+        password: payload.password,
+        roleId: invitation?.roleId,
+      },
+    });
+
+    await this.prisma.invitation.update({
+      where: {
+        email: payload.email,
+      },
+      data: {
+        isUsed: true,
+      },
+    });
+    return { message: 'Successfully signed up' };
+  }
 }

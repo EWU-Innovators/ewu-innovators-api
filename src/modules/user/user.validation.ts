@@ -40,7 +40,10 @@ export const acceptInvitationSchema = z.object({
     .regex(/[^A-Za-z0-9]/, {
       error: 'Password must contain at least one special character',
     }),
-  token: z.string({ error: 'Token is required' }).trim(),
+  token: z
+    .string({ error: 'Token is required' })
+    .trim()
+    .min(1, { error: 'Token is required' }),
 });
 
 export type ChangeUserRoleDto = z.infer<typeof changeUserRoleShcema>;

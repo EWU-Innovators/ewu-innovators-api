@@ -18,6 +18,7 @@ import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 import {
   type AcceptInvitationDto,
+  acceptInvitationSchema,
   type ChangeUserRoleDto,
   changeUserRoleShcema,
   type ChangeUserStatusDto,
@@ -104,5 +105,9 @@ export class UserController {
   }
 
   @Post('accept-invitation')
-  acceptInvitation(@Body() payload: AcceptInvitationDto) {}
+  acceptInvitation(
+    @Body({ schema: acceptInvitationSchema }) payload: AcceptInvitationDto,
+  ) {
+    return this.userService.acceptInvitation(payload);
+  }
 }
