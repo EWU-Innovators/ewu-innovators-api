@@ -14,6 +14,7 @@ import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
 import { UploadModule } from './modules/upload/upload.module.js';
 import { ProjectModule } from './modules/project/project.module.js';
 import { AchievementModule } from './modules/achievement/achievement.module.js';
+import { MailModule } from './modules/mail/mail.module.js';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { AchievementModule } from './modules/achievement/achievement.module.js';
     UploadModule,
     ProjectModule,
     AchievementModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [AppService],

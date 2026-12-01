@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Patch,
+  Post,
   UseGuards,
 } from '@nestjs/common';
 import { UserService } from './user.service.js';
@@ -16,10 +17,14 @@ import {
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 import {
+  type AcceptInvitationDto,
+  acceptInvitationSchema,
   type ChangeUserRoleDto,
   changeUserRoleShcema,
   type ChangeUserStatusDto,
   changeUserStatusSchema,
+  createInvitaionSchema,
+  type CreateInvitationDto,
 } from './user.validation.js';
 
 @Controller('users')
@@ -88,5 +93,21 @@ export class UserController {
   ) {
     const currentUserId = session?.user?.id;
     return this.userService.deleteUser(targetUserId, currentUserId);
+  }
+
+  @Post('send-invitation')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  sendInvitation(
+    @Body({ schema: createInvitaionSchema }) payload: CreateInvitationDto,
+  ) {
+    return this.userService.sendInvitation(payload);
+  }
+
+  @Post('accept-invitation')
+  acceptInvitation(
+    @Body({ schema: acceptInvitationSchema }) payload: AcceptInvitationDto,
+  ) {
+    return this.userService.acceptInvitation(payload);
   }
 }

@@ -229,3 +229,14 @@ model Achievement {
   @@index([type, status, date])
   @@map("achievements")
 }
+
+model Invitation {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  token     String   @unique
+  expiresAt DateTime
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("invitations")
+}

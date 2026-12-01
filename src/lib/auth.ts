@@ -31,6 +31,22 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
+          const invitation = await prisma.invitation.findUnique({
+            where: {
+              email: user?.email,
+            },
+          });
+
+          if (
+            !invitation ||
+            invitation?.isUsed ||
+            invitation?.expiresAt < new Date()
+          ) {
+            throw new Error(
+              'Sign-up is invite-only. Valid invitation required.',
+            );
+          }
+
           const defaultRole = await prisma.role.findUnique({
             where: { name: 'MEMBER' },
           });
