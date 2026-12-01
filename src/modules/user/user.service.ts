@@ -213,6 +213,12 @@ export class UserService {
   }
 
   async sendInvitation(payload: CreateInvitationDto) {
+    const user = await this.findByEmail(payload.email);
+    if (user) {
+      throw new ConflictException(
+        'The user is already a member of EWU Innovators',
+      );
+    }
     const invitation = await this.findInvitationByEmail(payload.email);
 
     if (invitation) {
