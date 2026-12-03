@@ -55,7 +55,7 @@ export class UserController {
   @Patch('change-role/:id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
-  updateAnyUserRole(
+  updateUserRole(
     @Param('id') targetUserId: string,
     @Session() session: UserSession,
     @Body({ schema: changeUserRoleShcema }) body: ChangeUserRoleDto,
