@@ -12,7 +12,12 @@ async function bootstrap() {
 
   // CORS
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: [
+      'https://ewuinnovators.com',
+      'https://www.ewuinnovators.com',
+      'https://dev.ewuinnovators.com',
+      'http://localhost:3000',
+    ],
     credentials: true,
   });
 
