@@ -1,6 +1,6 @@
 import z from 'zod';
 
-const teamShowcaseSchema = z
+export const teamShowcaseSchema = z
   .object({
     image: z.url().trim().min(1, { error: 'Image url is required' }),
     displayOrder: z
@@ -10,7 +10,7 @@ const teamShowcaseSchema = z
   })
   .strict();
 
-const updateTeamShowcaseSchema = teamShowcaseSchema.partial();
+export const updateTeamShowcaseSchema = teamShowcaseSchema.partial();
 
 export type TeamShowcaseDto = z.infer<typeof teamShowcaseSchema>;
 export type UpdateTeamShowcaseDto = z.infer<typeof updateTeamShowcaseSchema>;
