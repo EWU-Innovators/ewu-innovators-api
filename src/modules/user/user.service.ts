@@ -35,31 +35,6 @@ export class UserService {
     return users;
   }
 
-  async findAllPublic() {
-    const users = await this.prisma.user.findMany({
-      where: {
-        status: 'ACTIVE',
-        profile: {
-          isPublic: true,
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        image: true,
-        profile: {
-          select: {
-            id: true,
-            username: true,
-            designation: true,
-            socialLinks: true,
-          },
-        },
-      },
-    });
-    return users;
-  }
-
   async findById(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: {

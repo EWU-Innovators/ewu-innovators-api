@@ -15,6 +15,7 @@ import { UploadModule } from './modules/upload/upload.module.js';
 import { ProjectModule } from './modules/project/project.module.js';
 import { AchievementModule } from './modules/achievement/achievement.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
+import { TeamShowcaseModule } from './modules/team-showcase/team-showcase.module.js';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { MailModule } from './modules/mail/mail.module.js';
     ProjectModule,
     AchievementModule,
     MailModule,
+    TeamShowcaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],

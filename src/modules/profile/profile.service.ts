@@ -59,10 +59,6 @@ export class ProfileService {
       },
     });
 
-    if (!profile || !profile.isPublic) {
-      throw new NotFoundException('Profile not found');
-    }
-
     return profile;
   }
 
@@ -91,7 +87,6 @@ export class ProfileService {
         fullName: payload?.fullName,
         username: payload?.username,
         studentId: payload?.studentId,
-        designation: payload?.designation,
         socialLinks: payload?.socialLinks ?? {},
         bio: payload?.bio,
         isPublic: payload?.isPublic,

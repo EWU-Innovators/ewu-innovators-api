@@ -34,7 +34,7 @@ export class UserController {
   @Get()
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
-  findAllPrivate() {
+  findAll() {
     return this.userService.findAll();
   }
 
