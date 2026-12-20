@@ -100,9 +100,10 @@ export class UserService {
       throw new ForbiddenException("You can't change your own role");
     }
 
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (
       currentUserRole === 'ADMIN' &&
-      (targetUserRole === 'ADMIN' || targetUserRole === 'SUPER_ADMIN')
+      adminRole.includes(targetUserRole)
     ) {
       throw new ForbiddenException(
         "You don't have permission to change Super Admin or another Admin's role",
@@ -111,7 +112,7 @@ export class UserService {
 
     if (
       currentUserRole === 'ADMIN' &&
-      (newRoleName === 'ADMIN' || newRoleName === 'SUPER_ADMIN')
+      adminRole.includes(newRoleName)
     ) {
       throw new ForbiddenException(
         "You don't have permission to assign Super Admin or Admin role",
@@ -157,9 +158,10 @@ export class UserService {
       throw new ConflictException(`User is already ${targetUserStatus}`);
     }
 
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (
       currentUserRole === 'ADMIN' &&
-      (targetUserRole === 'SUPER_ADMIN' || targetUserRole === 'ADMIN')
+      adminRole.includes(targetUserRole)
     ) {
       throw new ForbiddenException(
         "You can't activate or suspend Super Admin or another Admin",
@@ -184,9 +186,10 @@ export class UserService {
       throw new ForbiddenException("You can't delete your own existence");
     }
 
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (
       currentUserRole === 'ADMIN' &&
-      (targetUserRole === 'SUPER_ADMIN' || targetUserRole === 'ADMIN')
+      adminRole.includes(targetUserRole)
     ) {
       throw new ForbiddenException(
         "You cant' delete Super Admin or Another Admin",

@@ -67,4 +67,11 @@ export class UploadController {
   async uploadProfileCoverImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadProfileCoverImage(file);
   }
+
+  @Post('member-project-image')
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadMemberProjectImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadMemberProjectImage(file);
+  }
 }

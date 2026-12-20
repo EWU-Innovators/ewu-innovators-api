@@ -50,4 +50,7 @@ export class CloudinaryService {
   async uploadProfileCoverImage(file: Express.Multer.File) {
     return this.uploadImage(file, 'cover-image');
   }
+  async uploadMemberProjectImage(file: Express.Multer.File) {
+    return this.uploadImage(file, 'member-projects');
+  }
 }
