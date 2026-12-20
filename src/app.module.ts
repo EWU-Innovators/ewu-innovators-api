@@ -12,7 +12,7 @@ import { PostModule } from './modules/post/post.module.js';
 import { TeamModule } from './modules/team/team.module.js';
 import { CloudinaryModule } from './modules/cloudinary/cloudinary.module.js';
 import { UploadModule } from './modules/upload/upload.module.js';
-import { ProjectModule } from './modules/project/project.module.js';
+import { ProjectModule } from './modules/member-project/project.module.js';
 import { AchievementModule } from './modules/achievement/achievement.module.js';
 import { MailModule } from './modules/mail/mail.module.js';
 import { TeamShowcaseModule } from './modules/team-showcase/team-showcase.module.js';

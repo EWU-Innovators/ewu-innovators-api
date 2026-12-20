@@ -15,8 +15,7 @@ import {
   Session,
   AllowAnonymous,
 } from '@thallesp/nestjs-better-auth';
-import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
-import { Roles } from '../../common/decorators/roles/roles.decorator.js';
+
 import {
   type CreateProjectDto,
   createProjectSchema,
@@ -24,7 +23,7 @@ import {
   updateProjectSchema,
 } from './project.validation.js';
 
-@Controller('projects')
+@Controller('member-projects')
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
 
@@ -37,13 +36,13 @@ export class ProjectController {
   }
 
   @Post()
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseGuards(AuthGuard)
   addProject(
     @Body({ schema: createProjectSchema }) payload: CreateProjectDto,
     @Session() session: UserSession,
   ) {
     const myId = session?.user?.id;
+    console.log('My UserId:-------------', myId);
 
     return this.projectService.addProject(myId, payload);
   }

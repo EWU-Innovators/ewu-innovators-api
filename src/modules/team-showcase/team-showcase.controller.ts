@@ -24,36 +24,36 @@ export class TeamShowcaseController {
   constructor(private readonly teamShowcaseService: TeamShowcaseService) {}
 
   @Get('/')
-  async findAll() {
-    return await this.teamShowcaseService.findAll();
+  findAll() {
+    return this.teamShowcaseService.findAll();
   }
 
   @Get(':id')
-  async findById(@Param('id') id: string) {
-    return await this.teamShowcaseService.findById(id);
+  findById(@Param('id') id: string) {
+    return this.teamShowcaseService.findById(id);
   }
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
   @Post()
-  async create(@Body({ schema: teamShowcaseSchema }) payload: TeamShowcaseDto) {
-    return await this.teamShowcaseService.create(payload);
+  create(@Body({ schema: teamShowcaseSchema }) payload: TeamShowcaseDto) {
+    return this.teamShowcaseService.create(payload);
   }
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
   @Patch(':id')
-  async edit(
+  edit(
     @Param('id') id: string,
     @Body({ schema: updateTeamShowcaseSchema }) payload: UpdateTeamShowcaseDto,
   ) {
-    return await this.teamShowcaseService.edit(id, payload);
+    return this.teamShowcaseService.edit(id, payload);
   }
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
   @Delete(':id')
-  async delete(@Param('id') id: string) {
-    return await this.teamShowcaseService.delete(id);
+  delete(@Param('id') id: string) {
+    return this.teamShowcaseService.delete(id);
   }
 }

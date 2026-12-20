@@ -148,6 +148,35 @@ export class PostService {
     return post;
   }
 
+  async findBySlug(slug: string) {
+    const post = await this.prisma.post.findUnique({
+      where: {
+        slug,
+        status: 'PUBLISHED',
+      },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+    return post;
+  }
+
   async getPublishedPostById(postId: string) {
     const post = await this.prisma.post.findUnique({
       where: {

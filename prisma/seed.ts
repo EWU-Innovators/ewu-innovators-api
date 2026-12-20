@@ -1,21 +1,14 @@
-import slug from 'slug';
 import { prisma } from '../src/lib/prisma.js';
 
 async function main() {
-  const teams = await prisma.team.createMany({
-    data: [
-      {
-        name: 'Web Developement',
-        slug: slug('Web Developement'),
-        description: 'This is a software development team',
-      },
-      {
-        name: 'Cyber Security',
-        slug: slug('Cyber Security'),
-        description: 'This is a security team',
-      },
-    ],
+  const teamShowcase = await prisma.teamShowcase.create({
+    data: {
+      image:
+        'https://res.cloudinary.com/kmgkfbsi/image/upload/v1797761139/maloy.png',
+      displayOrder: 2,
+      profileId: '91bb68e5-53dd-4a8e-be73-8e9a2ba3be7a',
+    },
   });
-  console.log(teams);
+  console.log(teamShowcase);
 }
 main();

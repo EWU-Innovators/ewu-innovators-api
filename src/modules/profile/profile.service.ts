@@ -33,6 +33,8 @@ export class ProfileService {
           select: {
             email: true,
             image: true,
+            memberProjects: true,
+            posts: true,
           },
         },
       },
@@ -53,9 +55,19 @@ export class ProfileService {
           select: {
             email: true,
             image: true,
+            memberProjects: true,
+            posts: {
+              include: {
+                author: {
+                  select: {
+                    name: true,
+                    image: true,
+                  },
+                },
+              },
+            },
           },
         },
-        projects: true,
       },
     });
 
@@ -85,11 +97,11 @@ export class ProfileService {
       },
       data: {
         fullName: payload?.fullName,
+        coverImage: payload?.coverImage,
         username: payload?.username,
         studentId: payload?.studentId,
         socialLinks: payload?.socialLinks ?? {},
         bio: payload?.bio,
-        isPublic: payload?.isPublic,
         user: {
           update: {
             name: payload?.fullName,

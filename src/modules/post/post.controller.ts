@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { PostService } from './post.service.js';
 import {
+  AllowAnonymous,
   AuthGuard,
   Session,
   type UserSession,
@@ -30,8 +31,7 @@ export class PostController {
   constructor(private readonly postService: PostService) {}
 
   @Post('/')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  @UseGuards(AuthGuard)
   create(
     @Body({ schema: createPostSchema }) payload: CreatePostDto,
     @Session() session: UserSession,
@@ -69,6 +69,11 @@ export class PostController {
   @Get('published/:id')
   getPublishedPostById(@Param('id') projectId: string) {
     return this.postService.getPublishedPostById(projectId);
+  }
+
+  @Get('slug/:slug')
+  findBySlug(@Param('slug') slug: string) {
+    return this.postService.findBySlug(slug);
   }
 
   @Get(':id')

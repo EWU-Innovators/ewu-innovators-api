@@ -6,6 +6,7 @@ import slug from 'slug';
 export const auth = betterAuth({
   appName: 'EWU Innovators',
   basePath: '/api/v1/auth',
+  trustedOrigins: ['http://localhost:3000'],
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
@@ -31,21 +32,21 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const invitation = await prisma.invitation.findUnique({
-            where: {
-              email: user?.email,
-            },
-          });
+          // const invitation = await prisma.invitation.findUnique({
+          //   where: {
+          //     email: user?.email,
+          //   },
+          // });
 
-          if (
-            !invitation ||
-            invitation?.isUsed ||
-            invitation?.expiresAt < new Date()
-          ) {
-            throw new Error(
-              'Sign-up is invite-only. Valid invitation required.',
-            );
-          }
+          // if (
+          //   !invitation ||
+          //   invitation?.isUsed ||
+          //   invitation?.expiresAt < new Date()
+          // ) {
+          //   throw new Error(
+          //     'Sign-up is invite-only. Valid invitation required.',
+          //   );
+          // }
 
           const defaultRole = await prisma.role.findUnique({
             where: { name: 'MEMBER' },
@@ -70,7 +71,6 @@ export const auth = betterAuth({
               userId: user.id,
               fullName: user.name,
               username: uniqueSlug,
-              isPublic: true,
             },
           });
         },
