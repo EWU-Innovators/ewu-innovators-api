@@ -269,6 +269,7 @@ export class PostService {
         ...payload,
         slug: baseSlug,
         status: 'PENDING',
+        reasonForRejection: null,
       },
     });
   }
@@ -279,10 +280,7 @@ export class PostService {
     const authorRole = await this.userService.getUserRole(authorId);
 
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
-    if (
-      adminRole.includes(authorRole) ||
-      authorId === post.authorId
-    ) {
+    if (adminRole.includes(authorRole) || authorId === post.authorId) {
       return await this.prisma.post.delete({
         where: {
           id: postId,
