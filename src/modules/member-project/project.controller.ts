@@ -52,6 +52,11 @@ export class ProjectController {
     return this.projectService.findAllFeatured();
   }
 
+  @Get('featured/:id')
+  findFeaturedById(@Param('id') projectId: string) {
+    return this.projectService.findFeaturedById(projectId);
+  }
+
   @Get(':id')
   @UseGuards(AuthGuard)
   @AllowAnonymous()

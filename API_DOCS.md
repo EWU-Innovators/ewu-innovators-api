@@ -1,4 +1,4 @@
-# EWU Innovators Server — API Documentation
+# EWU Innovators Server — Complete API & Service Fields Docs
 
 **Base URL:** `/api/v1` (e.g., `http://localhost:5000/api/v1`)  
 **Authentication:** BetterAuth session cookies (`credentials: 'include'` required on all requests).  
@@ -14,184 +14,109 @@
 ---
 
 ## 2. Authentication (BetterAuth)
-Handled by BetterAuth at `/api/auth/*` (e.g. `POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`).  
-> **Note:** Public sign-up is disabled. New members must be invited via `POST /users/send-invitation` and onboard via `POST /users/accept-invitation`.
+Handled by BetterAuth at `/api/auth/*` (`POST /api/auth/sign-in/email`, `POST /api/auth/sign-out`, `GET /api/auth/get-session`).  
+> **Note:** Public sign-up is disabled. New members are invited via `POST /users/send-invitation` and onboard via `POST /users/accept-invitation`.
 
 ---
 
 ## 3. Users (`/users`)
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/users` | `ADMIN`, `SUPER_ADMIN` | Get all users with roles |
-| `GET` | `/users/me` | Authenticated | Get current logged-in user data |
-| `GET` | `/users/:id` | `ADMIN`, `SUPER_ADMIN` | Get user by ID |
-| `PATCH` | `/users/change-role/:id` | `ADMIN`, `SUPER_ADMIN` | Change a user's role |
-| `PATCH` | `/users/status/:id` | `ADMIN`, `SUPER_ADMIN` | Activate or suspend a user |
-| `DELETE` | `/users/:id` | `ADMIN`, `SUPER_ADMIN` | Delete a user |
-| `POST` | `/users/send-invitation` | `ADMIN`, `SUPER_ADMIN` | Send invite email to a new member |
-| `POST` | `/users/accept-invitation` | Public | Accept invite and create account |
-
-### Request Bodies
-- **`PATCH /users/change-role/:id`**: `{ "role": "ADMIN" | "SUPER_ADMIN" | "MEMBER" }`
-- **`PATCH /users/status/:id`**: `{ "status": "ACTIVE" | "SUSPENDED" }`
-- **`POST /users/send-invitation`**: `{ "email": "user@example.com" }`
-- **`POST /users/accept-invitation`**:
-  ```json
-  {
-    "name": "John Doe",
-    "email": "user@example.com",
-    "password": "Password1!",
-    "token": "invite-token-string"
-  }
-  ```
+| `GET` | `/users` | `ADMIN`, `SUPER_ADMIN` | Returns array of users (`id`, `name`, `email`, `image`, `status`, `roleId`, `role { id, name }`, `createdAt`, `updatedAt`) |
+| `GET` | `/users/me` | Authenticated | Returns current user + `role` |
+| `GET` | `/users/:id` | `ADMIN`, `SUPER_ADMIN` | Returns single user + `role` |
+| `PATCH` | `/users/change-role/:id` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "role": "ADMIN" \| "SUPER_ADMIN" \| "MEMBER" }` |
+| `PATCH` | `/users/status/:id` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "status": "ACTIVE" \| "SUSPENDED" }` |
+| `DELETE` | `/users/:id` | `ADMIN`, `SUPER_ADMIN` | Deletes user by ID |
+| `POST` | `/users/send-invitation` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "email": "user@example.com" }` |
+| `POST` | `/users/accept-invitation` | Public | Body: `{ "name", "email", "password", "token" }` |
 
 ---
 
 ## 4. Profiles (`/profiles`)
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/profiles` | `ADMIN`, `SUPER_ADMIN` | Get all member profiles |
-| `GET` | `/profiles/me` | Authenticated | Get logged-in user's profile |
-| `GET` | `/profiles/:username` | Public | Get public profile by username |
-| `PATCH` | `/profiles/me` | Authenticated | Update logged-in user's profile |
-
-### Request Body (`PATCH /profiles/me`) — All fields optional
-```json
-{
-  "fullName": "John Doe",
-  "username": "johndoe",
-  "coverImage": "https://...",
-  "image": "https://...",
-  "studentId": "2026-2-60-211",
-  "designation": "Backend Developer",
-  "bio": "Short bio (max 300 chars)",
-  "socialLinks": { "github": "https://...", "linkedin": "https://..." }
-}
-```
+| `GET` | `/profiles` | `ADMIN`, `SUPER_ADMIN` | Returns all profiles (`id`, `coverImage`, `fullName`, `username`, `studentId`, `designation`, `bio`, `skills`, `socialLinks`, `userId`, `createdAt`, `updatedAt`) + `user { email, image }` |
+| `GET` | `/profiles/me` | Authenticated | Returns own profile + `user { email, image, memberProjects, posts }` |
+| `GET` | `/profiles/:username` | Public | Returns public profile by `username` + `user { email, image, memberProjects, posts }` |
+| `PATCH` | `/profiles/me` | Authenticated | Body (all optional): `{ "fullName", "username", "coverImage", "image", "studentId", "designation", "bio", "skills": string[], "socialLinks": object }` |
 
 ---
 
 ## 5. Team Showcase (`/team-showcase`)
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/team-showcase` | Public | Get all showcase members ordered by `displayOrder` |
-| `GET` | `/team-showcase/:id` | Public | Get single showcase member by ID |
-| `POST` | `/team-showcase` | `ADMIN`, `SUPER_ADMIN` | Add a member to team showcase |
-| `PATCH` | `/team-showcase/:id` | `ADMIN`, `SUPER_ADMIN` | Update showcase member |
-| `DELETE` | `/team-showcase/:id` | `ADMIN`, `SUPER_ADMIN` | Remove member from showcase |
-
-### Request Body (`POST /team-showcase`, `PATCH /team-showcase/:id` partial)
-```json
-{
-  "image": "https://...",
-  "displayOrder": 1,
-  "profileId": "uuid-of-profile"
-}
-```
+| `GET` | `/team-showcase` | Public | Returns showcase members ordered by `displayOrder` (`id`, `image`, `displayOrder`, `profileId`, `profile { fullName, username, designation, socialLinks }`) |
+| `GET` | `/team-showcase/:id` | Public | Returns single showcase member + `profile` |
+| `POST` | `/team-showcase` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "image": "url", "displayOrder": number, "profileId": "uuid" }` |
+| `PATCH` | `/team-showcase/:id` | `ADMIN`, `SUPER_ADMIN` | Body (partial): `{ "image"?, "displayOrder"?, "profileId"? }` |
+| `DELETE` | `/team-showcase/:id` | `ADMIN`, `SUPER_ADMIN` | Deletes showcase member by ID |
 
 ---
 
 ## 6. Teams (`/teams`)
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/teams` | Public | Get all teams |
-| `GET` | `/teams/:slug` | Public | Get team by slug |
-| `GET` | `/teams/:teamId/members` | Public | Get all members of a team |
-| `GET` | `/teams/:teamId/members/:userId` | Public | Get a specific team member |
-| `POST` | `/teams` | `ADMIN`, `SUPER_ADMIN` | Create a new team |
-| `PATCH` | `/teams/:teamId` | Team Lead or Admin | Update team details (`isActive` optional) |
-| `DELETE` | `/teams/:teamId` | Team Lead or Admin | Delete a team |
-| `POST` | `/teams/:teamId/members` | Team Lead or Admin | Add member to team |
-| `PATCH` | `/teams/:teamId/members/:userId` | Team Lead or Admin | Update member position (`LEAD` \| `MEMBER`) |
-| `DELETE` | `/teams/:teamId/members/:userId` | Team Lead or Admin | Remove member from team |
-
-### Request Bodies
-- **`POST /teams`**: `{ "name": "Web Team", "description": "Max 300 chars", "coverImage": "https://..." }`
-- **`POST /teams/:teamId/members`**: `{ "userId": "uuid", "position": "LEAD" | "MEMBER" }`
-- **`PATCH /teams/:teamId/members/:userId`**: `{ "position": "LEAD" | "MEMBER" }`
+| `GET` | `/teams` | Public | Returns all teams (`id`, `name`, `slug`, `description`, `coverImage`, `isActive`, `createdAt`, `updatedAt`) |
+| `GET` | `/teams/:slug` | Public | Returns team by `slug` |
+| `GET` | `/teams/:teamId/members` | Public | Returns team members (`id`, `position`, `userId`, `teamId`, `user`) |
+| `GET` | `/teams/:teamId/members/:userId` | Public | Returns single team member |
+| `POST` | `/teams` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "name", "description", "coverImage"? }` |
+| `PATCH` | `/teams/:teamId` | Team Lead or Admin | Body (partial): `{ "name"?, "description"?, "coverImage"?, "isActive"? }` |
+| `DELETE` | `/teams/:teamId` | Team Lead or Admin | Deletes team by ID |
+| `POST` | `/teams/:teamId/members` | Team Lead or Admin | Body: `{ "userId": "uuid", "position"?: "LEAD" \| "MEMBER" }` |
+| `PATCH` | `/teams/:teamId/members/:userId` | Team Lead or Admin | Body: `{ "position": "LEAD" \| "MEMBER" }` |
+| `DELETE` | `/teams/:teamId/members/:userId` | Team Lead or Admin | Removes member from team |
 
 ---
 
 ## 7. Member Projects (`/member-projects`)
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/member-projects/me` | Authenticated | Get logged-in user's projects |
-| `GET` | `/member-projects/featured` | Public | Get all featured projects |
-| `GET` | `/member-projects/:id` | Public (optional auth) | Get project by ID |
-| `POST` | `/member-projects` | Authenticated | Create a new member project |
-| `PATCH` | `/member-projects/:id` | Authenticated (Owner) | Update own project |
-| `PATCH` | `/member-projects/:id/toggle-feature` | Authenticated (Owner) | Toggle `isFeatured` |
-| `DELETE` | `/member-projects/:id` | Authenticated (Owner) | Delete own project |
-
-### Request Body (`POST /member-projects`, `PATCH /member-projects/:id` partial without `isFeatured`)
-```json
-{
-  "title": "Project Title",
-  "description": "Optional description",
-  "coverImage": "https://...",
-  "liveUrl": "https://...",
-  "githubClientUrl": "https://...",
-  "githubServerUrl": "https://...",
-  "tags": ["Next.js", "NestJS"],
-  "isFeatured": false
-}
-```
+| `GET` | `/member-projects/me` | Authenticated | Returns own projects (`id`, `title`, `description`, `coverImage`, `liveUrl`, `githubClientUrl`, `githubServerUrl`, `tags`, `isFeatured`, `userId`, `createdAt`, `updatedAt`) |
+| `GET` | `/member-projects/featured` | Public | Returns all featured projects |
+| `GET` | `/member-projects/:id` | Public (optional auth) | Returns single project by ID |
+| `POST` | `/member-projects` | Authenticated | Body: `{ "title", "description"?, "coverImage"?, "liveUrl"?, "githubClientUrl"?, "githubServerUrl"?, "tags"?: string[], "isFeatured"?: boolean }` |
+| `PATCH` | `/member-projects/:id` | Authenticated (Owner) | Body (partial, no `isFeatured`): `{ "title"?, "description"?, "coverImage"?, "liveUrl"?, "githubClientUrl"?, "githubServerUrl"?, "tags"? }` |
+| `PATCH` | `/member-projects/:id/toggle-feature` | Authenticated (Owner) | Toggles `isFeatured` boolean |
+| `DELETE` | `/member-projects/:id` | Authenticated (Owner) | Deletes project by ID |
 
 ---
 
 ## 8. Posts (`/posts`)
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/posts` | `ADMIN`, `SUPER_ADMIN` | Create a post |
-| `GET` | `/posts` | `ADMIN`, `SUPER_ADMIN` | Get all posts |
-| `GET` | `/posts/published` | Public | Get all published posts |
-| `GET` | `/posts/published/:id` | Public | Get published post by ID |
-| `GET` | `/posts/slug/:slug` | Public | Get published post by slug (includes author & profile) |
-| `GET` | `/posts/pending` | Authenticated | Get user's pending posts |
-| `GET` | `/posts/rejected` | Authenticated | Get user's rejected posts |
-| `GET` | `/posts/:id` | `ADMIN`, `SUPER_ADMIN` | Get any post by ID |
-| `PATCH` | `/posts/:id/approve` | `ADMIN`, `SUPER_ADMIN` | Approve a post |
-| `PATCH` | `/posts/:id/reject` | `ADMIN`, `SUPER_ADMIN` | Reject a post |
-| `PATCH` | `/posts/:id` | Authenticated (Author) | Edit own post |
-| `DELETE` | `/posts/:id` | Authenticated (Author) | Delete own post |
-
-### Request Bodies
-- **`POST /posts`**: `{ "title": "...", "content": "...", "coverImage": "https://...", "status": "PENDING" | "PUBLISHED" }`
-- **`PATCH /posts/:id/reject`**: `{ "reasonForRejection": "Reason (max 200 chars)" }`
+| `POST` | `/posts` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "title", "content", "coverImage"?, "status"?: "PENDING" \| "PUBLISHED" }` |
+| `GET` | `/posts` | `ADMIN`, `SUPER_ADMIN` | Returns all posts (`id`, `title`, `slug`, `content`, `coverImage`, `status`, `reasonForRejection`, `authorId`, `createdAt`, `updatedAt`) |
+| `GET` | `/posts/published` | Public | Returns all published posts |
+| `GET` | `/posts/published/:id` | Public | Returns published post by ID |
+| `GET` | `/posts/slug/:slug` | Public | Returns published post by `slug` + `author { id, name, image, profile { username, designation } }` |
+| `GET` | `/posts/pending` | Authenticated | Returns user's pending posts |
+| `GET` | `/posts/rejected` | Authenticated | Returns user's rejected posts |
+| `GET` | `/posts/:id` | `ADMIN`, `SUPER_ADMIN` | Returns any post by ID |
+| `PATCH` | `/posts/:id/approve` | `ADMIN`, `SUPER_ADMIN` | Approves post (`status = PUBLISHED`) |
+| `PATCH` | `/posts/:id/reject` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "reasonForRejection": "string (max 200)" }` |
+| `PATCH` | `/posts/:id` | Authenticated (Author) | Body (partial, no `status`): `{ "title"?, "content"?, "coverImage"? }` |
+| `DELETE` | `/posts/:id` | Authenticated (Author) | Deletes post by ID |
 
 ---
 
 ## 9. Achievements (`/achievements`)
 Supports optional query param `?type=ACHIEVEMENT|PROJECT` on list endpoints.
 
-| Method | Endpoint | Auth / Role | Description |
+| Method | Endpoint | Auth / Role | Request / Response Fields |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/achievements` | `ADMIN`, `SUPER_ADMIN` | Create achievement or team project |
-| `GET` | `/achievements` | `ADMIN`, `SUPER_ADMIN` | Get all achievements |
-| `GET` | `/achievements/published` | Public | Get all published achievements |
-| `GET` | `/achievements/published/:id` | Public | Get published achievement by ID |
-| `GET` | `/achievements/pending` | Authenticated | Get user's pending achievements |
-| `GET` | `/achievements/rejected` | Authenticated | Get user's rejected achievements |
-| `GET` | `/achievements/:id` | `ADMIN`, `SUPER_ADMIN` | Get any achievement by ID |
-| `PATCH` | `/achievements/:id/approve` | `ADMIN`, `SUPER_ADMIN` | Approve achievement |
-| `PATCH` | `/achievements/:id/reject` | `ADMIN`, `SUPER_ADMIN` | Reject achievement |
-| `PATCH` | `/achievements/:id` | Authenticated (Creator) | Edit own achievement |
-| `DELETE` | `/achievements/:id` | Authenticated (Creator) | Delete own achievement |
-
-### Request Body (`POST /achievements`)
-```json
-{
-  "type": "ACHIEVEMENT",
-  "title": "Hackathon Winner",
-  "description": "Optional description",
-  "eventName": "Optional event name",
-  "date": "2026-11-15",
-  "coverImage": "https://...",
-  "participantIds": ["uuid-1"],
-  "teamId": "optional-team-uuid",
-  "status": "PENDING"
-}
-```
+| `POST` | `/achievements` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "type"?: "ACHIEVEMENT" \| "PROJECT", "title", "description"?, "eventName"?, "date"?, "coverImage"?, "participantIds": uuid[], "teamId"?, "status"?: "PENDING" \| "PUBLISHED" \| "REJECTED" }` |
+| `GET` | `/achievements` | `ADMIN`, `SUPER_ADMIN` | Returns all achievements (`id`, `type`, `title`, `description`, `eventName`, `date`, `coverImage`, `status`, `reasonForRejection`, `teamId`, `createdById`, `createdAt`, `updatedAt`) |
+| `GET` | `/achievements/published` | Public | Returns all published achievements |
+| `GET` | `/achievements/published/:id` | Public | Returns published achievement by ID |
+| `GET` | `/achievements/pending` | Authenticated | Returns user's pending achievements |
+| `GET` | `/achievements/rejected` | Authenticated | Returns user's rejected achievements |
+| `GET` | `/achievements/:id` | `ADMIN`, `SUPER_ADMIN` | Returns any achievement by ID |
+| `PATCH` | `/achievements/:id/approve` | `ADMIN`, `SUPER_ADMIN` | Approves achievement |
+| `PATCH` | `/achievements/:id/reject` | `ADMIN`, `SUPER_ADMIN` | Body: `{ "reasonForRejection": "string (max 200)" }` |
+| `PATCH` | `/achievements/:id` | Authenticated (Creator) | Body (partial, no `status`): `{ "type"?, "title"?, "description"?, "eventName"?, "date"?, "coverImage"?, "participantIds"?, "teamId"? }` |
+| `DELETE` | `/achievements/:id` | Authenticated (Creator) | Deletes achievement by ID |
 
 ---
 
@@ -201,10 +126,9 @@ All upload endpoints expect `multipart/form-data` with field name **`file`**.
 | Method | Endpoint | Auth / Role | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/upload/user-image` | Authenticated | Upload user avatar/profile image |
+| `POST` | `/upload/cover-image` | Authenticated | Upload profile cover image |
 | `POST` | `/upload/post-image` | `ADMIN`, `SUPER_ADMIN` | Upload post cover image |
 | `POST` | `/upload/banner-image` | `ADMIN`, `SUPER_ADMIN` | Upload banner/cover image |
 | `POST` | `/upload/achievement-image` | `ADMIN`, `SUPER_ADMIN` | Upload achievement image |
 | `POST` | `/upload/project-image` | `ADMIN`, `SUPER_ADMIN` | Upload project image |
 | `POST` | `/upload/team-showcase-image` | `SUPER_ADMIN` | Upload team showcase member image |
-| `POST` | `/upload/cover-image` | Authenticated | Upload profile cover image |
-

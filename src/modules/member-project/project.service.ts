@@ -93,6 +93,35 @@ export class ProjectService {
     });
   }
 
+  async findFeaturedById(projectId: string) {
+    const project = await this.prisma.memberProject.findUnique({
+      where: {
+        id: projectId,
+        isFeatured: true,
+      },
+      include: {
+        user: {
+          select: {
+            email: true,
+            image: true,
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!project) {
+      throw new NotFoundException('Featured project not found');
+    }
+
+    return project;
+  }
+
   async addProject(myId: string, payload: CreateProjectDto) {
     return await this.prisma.memberProject.create({
       data: {

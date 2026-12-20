@@ -55,7 +55,11 @@ export class ProfileService {
           select: {
             email: true,
             image: true,
-            memberProjects: true,
+            memberProjects: {
+              where: {
+                isFeatured: true,
+              },
+            },
             posts: {
               include: {
                 author: {
@@ -100,6 +104,7 @@ export class ProfileService {
         coverImage: payload?.coverImage,
         username: payload?.username,
         studentId: payload?.studentId,
+        skills: payload?.skills,
         socialLinks: payload?.socialLinks ?? {},
         bio: payload?.bio,
         user: {

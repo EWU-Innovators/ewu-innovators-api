@@ -15,14 +15,12 @@ export const updateProfileSchema = z
     studentId: z.string().length(13, {
       error: 'Invalid Student ID format. Example: 2026-2-60-211',
     }),
-    designation: z.string().trim(),
     bio: z
       .string()
       .trim()
       .max(300, { error: 'Bio must not exceed 300 characters' }),
     socialLinks: z.json(),
     skills: z.array(z.string().trim().min(1, { error: "Can't be empty" })),
-    isPublic: z.boolean().default(true),
   })
   .partial();
 
