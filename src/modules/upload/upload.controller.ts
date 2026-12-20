@@ -23,8 +23,7 @@ export class UploadController {
   }
 
   @Post('post-image')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadPostImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadPostImage(file);
