@@ -200,11 +200,15 @@ export class UserService {
   }
 
   async findAllInvitation() {
-    return await this.prisma.invitation.findMany({});
+    return await this.prisma.invitation.findMany();
   }
 
   async sendInvitation(payload: CreateInvitationDto) {
-    const user = await this.findByEmail(payload.email);
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email: payload.email,
+      },
+    });
     if (user) {
       throw new ConflictException(
         'The user is already a member of EWU Innovators',
@@ -230,7 +234,7 @@ export class UserService {
       },
     });
 
-    const url = `${process.env.FRONTEND_URL}/signup?token=${token}`;
+    const url = `${process.env.FRONTEND_URL}/signup?token=${token}&email=${payload.email}`;
 
     try {
       await this.mailService.sendInviteEmail(payload.email, url);
@@ -282,7 +286,21 @@ export class UserService {
     return { message: 'Successfully signed up' };
   }
 
-  async getAllInvitation() {
-    return await this.prisma.invitation.findMany();
+  async deleteInvitation(email: string) {
+    const invitation = await this.prisma.invitation.findUnique({
+      where: {
+        email,
+      },
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Invitation not found');
+    }
+
+    return await this.prisma.invitation.delete({
+      where: {
+        email,
+      },
+    });
   }
 }
