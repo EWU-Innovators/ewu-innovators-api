@@ -74,4 +74,12 @@ export class UploadController {
   async uploadMemberProjectImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadMemberProjectImage(file);
   }
+
+  @Post('team-cover-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadTeamCoverImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadTeamCoverImage(file);
+  }
 }

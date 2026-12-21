@@ -45,8 +45,16 @@ export class PostService {
       include: {
         author: {
           select: {
+            id: true,
             name: true,
+            image: true,
             email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
             role: {
               select: {
                 id: true,
@@ -67,8 +75,16 @@ export class PostService {
       include: {
         author: {
           select: {
+            id: true,
             name: true,
+            image: true,
             email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
             role: {
               select: {
                 id: true,
@@ -93,8 +109,16 @@ export class PostService {
         include: {
           author: {
             select: {
+              id: true,
               name: true,
+              image: true,
               email: true,
+              profile: {
+                select: {
+                  username: true,
+                  designation: true,
+                },
+              },
               role: {
                 select: {
                   id: true,
@@ -115,8 +139,16 @@ export class PostService {
       include: {
         author: {
           select: {
+            id: true,
             name: true,
+            image: true,
             email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
             role: {
               select: {
                 id: true,
@@ -142,6 +174,28 @@ export class PostService {
       where: {
         id: postId,
       },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!post) {
@@ -162,10 +216,17 @@ export class PostService {
             id: true,
             name: true,
             image: true,
+            email: true,
             profile: {
               select: {
                 username: true,
                 designation: true,
+              },
+            },
+            role: {
+              select: {
+                id: true,
+                name: true,
               },
             },
           },
@@ -184,6 +245,28 @@ export class PostService {
       where: {
         id: postId,
         status: 'PUBLISHED',
+      },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
 
