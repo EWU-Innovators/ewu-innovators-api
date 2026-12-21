@@ -110,4 +110,11 @@ export class UserController {
   ) {
     return this.userService.acceptInvitation(payload);
   }
+
+  @Get('invitation')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN'])
+  getAllInvitation() {
+    return this.userService.getAllInvitation();
+  }
 }

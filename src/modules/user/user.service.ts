@@ -281,4 +281,8 @@ export class UserService {
     });
     return { message: 'Successfully signed up' };
   }
+
+  async getAllInvitation() {
+    return await this.prisma.invitation.findMany();
+  }
 }
