@@ -10,7 +10,14 @@ export const teamShowcaseSchema = z
   })
   .strict();
 
-export const updateTeamShowcaseSchema = teamShowcaseSchema.partial();
+export const updateTeamShowcaseSchema = teamShowcaseSchema
+  .extend({
+    designation: z
+      .string({ error: 'Designation is required' })
+      .trim()
+      .min(1, { error: 'Designation is required' }),
+  })
+  .partial();
 
 export type TeamShowcaseDto = z.infer<typeof teamShowcaseSchema>;
 export type UpdateTeamShowcaseDto = z.infer<typeof updateTeamShowcaseSchema>;

@@ -61,7 +61,6 @@ model User {
   teamMemberships TeamMembership[]
   posts           Post[]
   achievements    Achievement[]
-  profileId       String?
   memberProjects  MemberProject[]
 
   @@unique([email])
@@ -248,12 +247,13 @@ model Achievement {
 }
 
 model Invitation {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  token     String   @unique
-  expiresAt DateTime
-  isUsed    Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id          String   @id @default(uuid())
+  email       String   @unique
+  designation String
+  token       String   @unique
+  expiresAt   DateTime
+  isUsed      Boolean  @default(false)
+  createdAt   DateTime @default(now())
 
   @@map("invitations")
 }

@@ -101,19 +101,13 @@ export class UserService {
     }
 
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
-    if (
-      currentUserRole === 'ADMIN' &&
-      adminRole.includes(targetUserRole)
-    ) {
+    if (currentUserRole === 'ADMIN' && adminRole.includes(targetUserRole)) {
       throw new ForbiddenException(
         "You don't have permission to change Super Admin or another Admin's role",
       );
     }
 
-    if (
-      currentUserRole === 'ADMIN' &&
-      adminRole.includes(newRoleName)
-    ) {
+    if (currentUserRole === 'ADMIN' && adminRole.includes(newRoleName)) {
       throw new ForbiddenException(
         "You don't have permission to assign Super Admin or Admin role",
       );
@@ -159,10 +153,7 @@ export class UserService {
     }
 
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
-    if (
-      currentUserRole === 'ADMIN' &&
-      adminRole.includes(targetUserRole)
-    ) {
+    if (currentUserRole === 'ADMIN' && adminRole.includes(targetUserRole)) {
       throw new ForbiddenException(
         "You can't activate or suspend Super Admin or another Admin",
       );
@@ -187,10 +178,7 @@ export class UserService {
     }
 
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
-    if (
-      currentUserRole === 'ADMIN' &&
-      adminRole.includes(targetUserRole)
-    ) {
+    if (currentUserRole === 'ADMIN' && adminRole.includes(targetUserRole)) {
       throw new ForbiddenException(
         "You cant' delete Super Admin or Another Admin",
       );
@@ -236,12 +224,13 @@ export class UserService {
     await this.prisma.invitation.create({
       data: {
         email: payload.email,
+        designation: payload.designation,
         token,
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
     });
 
-    const url = `${process.env.FRONTEND_URL}/accept-invitation?token=${token}`;
+    const url = `${process.env.FRONTEND_URL}/signup?token=${token}`;
 
     try {
       await this.mailService.sendInviteEmail(payload.email, url);

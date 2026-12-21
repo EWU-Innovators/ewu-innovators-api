@@ -4,7 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type UpdateProfileDto } from './profile.validation.js';
+import {
+  EditDesignationDto,
+  type UpdateProfileDto,
+} from './profile.validation.js';
 
 @Injectable()
 export class ProfileService {
@@ -21,6 +24,19 @@ export class ProfileService {
         },
       },
     });
+  }
+
+  async findById(userId: string) {
+    const user = await this.prisma.profile.findUnique({
+      where: {
+        userId,
+      },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
   }
 
   async findMyProfile(userId: string) {

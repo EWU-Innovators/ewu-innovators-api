@@ -4,6 +4,7 @@ import {
   TeamShowcaseDto,
   UpdateTeamShowcaseDto,
 } from './team-showcase.validation.js';
+import { EditDesignationDto } from '../profile/profile.validation.js';
 
 @Injectable()
 export class TeamShowcaseService {
@@ -62,12 +63,21 @@ export class TeamShowcaseService {
   async edit(id: string, payload: UpdateTeamShowcaseDto) {
     await this.findById(id);
 
+    const { designation, profileId, ...rest } = payload;
+
     return await this.prisma.teamShowcase.update({
       where: {
         id,
       },
       data: {
-        ...payload,
+        ...rest,
+        ...(designation && {
+          profile: {
+            update: {
+              designation,
+            },
+          },
+        }),
       },
     });
   }

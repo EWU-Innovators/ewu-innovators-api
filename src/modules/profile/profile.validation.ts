@@ -24,4 +24,15 @@ export const updateProfileSchema = z
   })
   .partial();
 
+export const editDesignationSchema = z
+  .object({
+    designation: z
+      .string({ error: 'Designation is required' })
+      .trim()
+      .min(1, { error: 'Designation is required' }),
+  })
+  .partial();
+
 export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
+
+export type EditDesignationDto = z.infer<typeof editDesignationSchema>;

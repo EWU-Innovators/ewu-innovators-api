@@ -66,11 +66,18 @@ export const auth = betterAuth({
           const baseSlug = slug(user.name);
           const uniqueSlug = `${baseSlug}-${Math.random().toString(36).substring(2, 6)}`;
 
+          const invitation = await prisma.invitation.findUnique({
+            where: {
+              email: user?.email,
+            },
+          });
+
           await prisma.profile.create({
             data: {
               userId: user.id,
               fullName: user.name,
               username: uniqueSlug,
+              designation: invitation?.designation,
             },
           });
         },
