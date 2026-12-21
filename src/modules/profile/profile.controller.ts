@@ -8,6 +8,8 @@ import {
 import { RolesGuard } from '../../common/guards/roles/roles.guard.js';
 import { Roles } from '../../common/decorators/roles/roles.decorator.js';
 import {
+  type EditDesignationDto,
+  editDesignationSchema,
   type UpdateProfileDto,
   updateProfileSchema,
 } from './profile.validation.js';

@@ -100,19 +100,14 @@ export class UserService {
       throw new ForbiddenException("You can't change your own role");
     }
 
-    if (
-      currentUserRole === 'ADMIN' &&
-      (targetUserRole === 'ADMIN' || targetUserRole === 'SUPER_ADMIN')
-    ) {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (currentUserRole === 'ADMIN' && adminRole.includes(targetUserRole)) {
       throw new ForbiddenException(
         "You don't have permission to change Super Admin or another Admin's role",
       );
     }
 
-    if (
-      currentUserRole === 'ADMIN' &&
-      (newRoleName === 'ADMIN' || newRoleName === 'SUPER_ADMIN')
-    ) {
+    if (currentUserRole === 'ADMIN' && adminRole.includes(newRoleName)) {
       throw new ForbiddenException(
         "You don't have permission to assign Super Admin or Admin role",
       );
@@ -157,10 +152,8 @@ export class UserService {
       throw new ConflictException(`User is already ${targetUserStatus}`);
     }
 
-    if (
-      currentUserRole === 'ADMIN' &&
-      (targetUserRole === 'SUPER_ADMIN' || targetUserRole === 'ADMIN')
-    ) {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (currentUserRole === 'ADMIN' && adminRole.includes(targetUserRole)) {
       throw new ForbiddenException(
         "You can't activate or suspend Super Admin or another Admin",
       );
@@ -184,10 +177,8 @@ export class UserService {
       throw new ForbiddenException("You can't delete your own existence");
     }
 
-    if (
-      currentUserRole === 'ADMIN' &&
-      (targetUserRole === 'SUPER_ADMIN' || targetUserRole === 'ADMIN')
-    ) {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (currentUserRole === 'ADMIN' && adminRole.includes(targetUserRole)) {
       throw new ForbiddenException(
         "You cant' delete Super Admin or Another Admin",
       );
@@ -209,11 +200,15 @@ export class UserService {
   }
 
   async findAllInvitation() {
-    return await this.prisma.invitation.findMany({});
+    return await this.prisma.invitation.findMany();
   }
 
   async sendInvitation(payload: CreateInvitationDto) {
-    const user = await this.findByEmail(payload.email);
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email: payload.email,
+      },
+    });
     if (user) {
       throw new ConflictException(
         'The user is already a member of EWU Innovators',
@@ -233,12 +228,13 @@ export class UserService {
     await this.prisma.invitation.create({
       data: {
         email: payload.email,
+        designation: payload.designation,
         token,
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       },
     });
 
-    const url = `${process.env.FRONTEND_URL}/accept-invitation?token=${token}`;
+    const url = `${process.env.FRONTEND_URL}/signup?token=${token}&email=${payload.email}`;
 
     try {
       await this.mailService.sendInviteEmail(payload.email, url);
@@ -288,5 +284,23 @@ export class UserService {
       },
     });
     return { message: 'Successfully signed up' };
+  }
+
+  async deleteInvitation(email: string) {
+    const invitation = await this.prisma.invitation.findUnique({
+      where: {
+        email,
+      },
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Invitation not found');
+    }
+
+    return await this.prisma.invitation.delete({
+      where: {
+        email,
+      },
+    });
   }
 }

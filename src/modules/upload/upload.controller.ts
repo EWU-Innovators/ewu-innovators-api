@@ -23,8 +23,7 @@ export class UploadController {
   }
 
   @Post('post-image')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadPostImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadPostImage(file);
@@ -52,5 +51,35 @@ export class UploadController {
   @UseInterceptors(FileInterceptor('file'))
   async uploadProjectImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadProjectImage(file);
+  }
+
+  @Post('team-showcase-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadTeamShowcaseImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadTeamMembersImage(file);
+  }
+
+  @Post('cover-image')
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadProfileCoverImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadProfileCoverImage(file);
+  }
+
+  @Post('member-project-image')
+  @UseGuards(AuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadMemberProjectImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadMemberProjectImage(file);
+  }
+
+  @Post('team-cover-image')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadTeamCoverImage(@UploadedFile() file: Express.Multer.File) {
+    return await this.cloudinaryService.uploadTeamCoverImage(file);
   }
 }

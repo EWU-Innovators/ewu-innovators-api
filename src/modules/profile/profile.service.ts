@@ -4,7 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type UpdateProfileDto } from './profile.validation.js';
+import {
+  EditDesignationDto,
+  type UpdateProfileDto,
+} from './profile.validation.js';
 
 @Injectable()
 export class ProfileService {
@@ -23,6 +26,19 @@ export class ProfileService {
     });
   }
 
+  async findById(userId: string) {
+    const user = await this.prisma.profile.findUnique({
+      where: {
+        userId,
+      },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
+  }
+
   async findMyProfile(userId: string) {
     const profile = await this.prisma.profile.findUnique({
       where: {
@@ -33,6 +49,8 @@ export class ProfileService {
           select: {
             email: true,
             image: true,
+            memberProjects: true,
+            posts: true,
           },
         },
       },
@@ -53,15 +71,25 @@ export class ProfileService {
           select: {
             email: true,
             image: true,
+            memberProjects: {
+              where: {
+                isFeatured: true,
+              },
+            },
+            posts: {
+              include: {
+                author: {
+                  select: {
+                    name: true,
+                    image: true,
+                  },
+                },
+              },
+            },
           },
         },
-        projects: true,
       },
     });
-
-    if (!profile || !profile.isPublic) {
-      throw new NotFoundException('Profile not found');
-    }
 
     return profile;
   }
@@ -89,12 +117,12 @@ export class ProfileService {
       },
       data: {
         fullName: payload?.fullName,
+        coverImage: payload?.coverImage,
         username: payload?.username,
         studentId: payload?.studentId,
-        designation: payload?.designation,
+        skills: payload?.skills,
         socialLinks: payload?.socialLinks ?? {},
         bio: payload?.bio,
-        isPublic: payload?.isPublic,
         user: {
           update: {
             name: payload?.fullName,

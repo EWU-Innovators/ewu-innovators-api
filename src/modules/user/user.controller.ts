@@ -45,6 +45,13 @@ export class UserController {
     return this.userService.getMyUserData(userId);
   }
 
+  @Get('invitations')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN'])
+  findAllInvitation() {
+    return this.userService.findAllInvitation();
+  }
+
   @Get(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
@@ -84,6 +91,13 @@ export class UserController {
     );
   }
 
+  @Delete('invitations/:email')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(['SUPER_ADMIN'])
+  deleteInvitation(@Param('email') email: string) {
+    return this.userService.deleteInvitation(email);
+  }
+
   @Delete(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(['SUPER_ADMIN', 'ADMIN'])
@@ -97,7 +111,7 @@ export class UserController {
 
   @Post('send-invitation')
   @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @Roles(['SUPER_ADMIN'])
   sendInvitation(
     @Body({ schema: createInvitaionSchema }) payload: CreateInvitationDto,
   ) {

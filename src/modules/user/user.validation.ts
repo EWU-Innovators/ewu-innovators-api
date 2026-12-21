@@ -17,6 +17,10 @@ export const changeUserStatusSchema = z.object({
 
 export const createInvitaionSchema = z.object({
   email: z.email({ error: 'Invalid email address' }).trim(),
+  designation: z
+    .string({ error: 'Designation is required' })
+    .trim()
+    .min(1, { error: 'Designation is required' }),
   isused: z.boolean().default(false),
 });
 

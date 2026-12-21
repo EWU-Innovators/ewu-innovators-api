@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -60,7 +61,6 @@ model User {
   teamMemberships TeamMembership[]
   posts           Post[]
   achievements    Achievement[]
-  profileId       String?
   memberProjects  MemberProject[]
 
   @@unique([email])
@@ -120,18 +120,21 @@ model Verification {
 
 model Profile {
   id          String   @id @default(uuid())
+  coverImage  String?
   fullName    String
   username    String   @unique
   studentId   String?
   designation String?
   bio         String?  @db.Text
   socialLinks Json?
-  isPublic    Boolean  @default(true)
+  skills      String[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  teamShowcase TeamShowcase?
 
   @@map("member_profiles")
 }
@@ -187,6 +190,19 @@ model TeamMembership {
   @@map("team_memberships")
 }
 
+model TeamShowcase {
+  id           String   @id @default(uuid())
+  image        String
+  displayOrder Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profileId String  @unique
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("team_showcase")
+}
+
 model Post {
   id                 String        @id @default(uuid())
   title              String
@@ -231,12 +247,13 @@ model Achievement {
 }
 
 model Invitation {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  token     String   @unique
-  expiresAt DateTime
-  isUsed    Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id          String   @id @default(uuid())
+  email       String   @unique
+  designation String
+  token       String   @unique
+  expiresAt   DateTime
+  isUsed      Boolean  @default(false)
+  createdAt   DateTime @default(now())
 
   @@map("invitations")
 }

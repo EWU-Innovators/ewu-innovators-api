@@ -25,7 +25,8 @@ export class PostService {
     const authorRole = await this.userService.getUserRole(authorId);
 
     let postStatus: ContentStatus = 'PENDING';
-    if (authorRole === 'SUPER_ADMIN' || authorRole === 'ADMIN') {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (adminRole.includes(authorRole)) {
       postStatus = 'PUBLISHED';
     }
 
@@ -44,8 +45,16 @@ export class PostService {
       include: {
         author: {
           select: {
+            id: true,
             name: true,
+            image: true,
             email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
             role: {
               select: {
                 id: true,
@@ -66,8 +75,16 @@ export class PostService {
       include: {
         author: {
           select: {
+            id: true,
             name: true,
+            image: true,
             email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
             role: {
               select: {
                 id: true,
@@ -83,7 +100,8 @@ export class PostService {
   async findByStatus(authorId: string, status: ContentStatus) {
     const authorRole = await this.userService.getUserRole(authorId);
 
-    if (authorRole === 'ADMIN' || authorRole === 'SUPER_ADMIN') {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (adminRole.includes(authorRole)) {
       return await this.prisma.post.findMany({
         where: {
           status,
@@ -91,8 +109,16 @@ export class PostService {
         include: {
           author: {
             select: {
+              id: true,
               name: true,
+              image: true,
               email: true,
+              profile: {
+                select: {
+                  username: true,
+                  designation: true,
+                },
+              },
               role: {
                 select: {
                   id: true,
@@ -113,8 +139,16 @@ export class PostService {
       include: {
         author: {
           select: {
+            id: true,
             name: true,
+            image: true,
             email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
             role: {
               select: {
                 id: true,
@@ -140,6 +174,64 @@ export class PostService {
       where: {
         id: postId,
       },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+    return post;
+  }
+
+  async findBySlug(slug: string) {
+    const post = await this.prisma.post.findUnique({
+      where: {
+        slug,
+        status: 'PUBLISHED',
+      },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!post) {
@@ -153,6 +245,28 @@ export class PostService {
       where: {
         id: postId,
         status: 'PUBLISHED',
+      },
+      include: {
+        author: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            email: true,
+            profile: {
+              select: {
+                username: true,
+                designation: true,
+              },
+            },
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -211,6 +325,24 @@ export class PostService {
     if (authorId !== post.authorId) {
       throw new ForbiddenException('You are not the author of this post');
     }
+
+    const authorRole = await this.userService.getUserRole(authorId);
+
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+
+    if (adminRole.includes(authorRole)) {
+      return await this.prisma.post.update({
+        where: {
+          id: postId,
+          authorId,
+        },
+        data: {
+          ...payload,
+          slug: baseSlug,
+        },
+      });
+    }
+
     return await this.prisma.post.update({
       where: {
         id: postId,
@@ -219,6 +351,8 @@ export class PostService {
       data: {
         ...payload,
         slug: baseSlug,
+        status: 'PENDING',
+        reasonForRejection: null,
       },
     });
   }
@@ -228,11 +362,8 @@ export class PostService {
 
     const authorRole = await this.userService.getUserRole(authorId);
 
-    if (
-      authorRole === 'ADMIN' ||
-      authorRole === 'SUPER_ADMIN' ||
-      authorId === post.authorId
-    ) {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (adminRole.includes(authorRole) || authorId === post.authorId) {
       return await this.prisma.post.delete({
         where: {
           id: postId,

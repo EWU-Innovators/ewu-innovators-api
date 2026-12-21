@@ -26,7 +26,8 @@ export class AchievementService {
     const createdByRole = await this.userService.getUserRole(createdById);
 
     let achievementStatus: ContentStatus = 'PENDING';
-    if (createdByRole === 'SUPER_ADMIN' || createdByRole === 'ADMIN') {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (adminRole.includes(createdByRole)) {
       achievementStatus = 'PUBLISHED';
     }
 
@@ -92,7 +93,8 @@ export class AchievementService {
   ) {
     const createdByRole = await this.userService.getUserRole(createdById);
 
-    if (createdByRole === 'ADMIN' || createdByRole === 'SUPER_ADMIN') {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (adminRole.includes(createdByRole)) {
       return await this.prisma.achievement.findMany({
         where: {
           status,
@@ -249,9 +251,9 @@ export class AchievementService {
 
     const createdByRole = await this.userService.getUserRole(createdById);
 
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (
-      createdByRole === 'ADMIN' ||
-      createdByRole === 'SUPER_ADMIN' ||
+      adminRole.includes(createdByRole) ||
       createdById === achievement.createdById
     ) {
       return await this.prisma.achievement.delete({

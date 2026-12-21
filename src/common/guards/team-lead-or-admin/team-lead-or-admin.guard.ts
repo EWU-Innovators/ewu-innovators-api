@@ -22,7 +22,8 @@ export class TeamLeadOrAdminGuard implements CanActivate {
     const user = await this.userService.findById(userId);
     const userRole = user?.role?.name;
 
-    if (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') {
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+    if (adminRole.includes(userRole)) {
       return true;
     }
 
