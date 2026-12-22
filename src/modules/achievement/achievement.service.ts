@@ -7,7 +7,6 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserService } from '../user/user.service.js';
 import {
-  AchievementQueryDto,
   CreateAchievementDto,
   RejectAchievementDto,
   UpdateAchievementDto,
@@ -41,11 +40,8 @@ export class AchievementService {
     });
   }
 
-  async findAll(type: AchievementQueryDto['type']) {
+  async findAll() {
     return await this.prisma.achievement.findMany({
-      where: {
-        ...(type && { type }),
-      },
       include: {
         createdBy: {
           select: {
@@ -63,11 +59,10 @@ export class AchievementService {
     });
   }
 
-  async findAllPublished(type: AchievementQueryDto['type']) {
+  async findAllPublished() {
     return await this.prisma.achievement.findMany({
       where: {
         status: 'PUBLISHED',
-        ...(type && { type }),
       },
       include: {
         createdBy: {
@@ -86,11 +81,7 @@ export class AchievementService {
     });
   }
 
-  async findByStatus(
-    createdById: string,
-    status: ContentStatus,
-    type: AchievementQueryDto['type'],
-  ) {
+  async findByStatus(createdById: string, status: ContentStatus) {
     const createdByRole = await this.userService.getUserRole(createdById);
 
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
@@ -98,7 +89,6 @@ export class AchievementService {
       return await this.prisma.achievement.findMany({
         where: {
           status,
-          ...(type && { type }),
         },
         include: {
           createdBy: {
@@ -121,7 +111,6 @@ export class AchievementService {
       where: {
         status,
         createdById: createdById,
-        ...(type && { type }),
       },
       include: {
         createdBy: {
@@ -140,12 +129,12 @@ export class AchievementService {
     });
   }
 
-  async findAllPending(createdById: string, type: AchievementQueryDto['type']) {
-    return await this.findByStatus(createdById, 'PENDING', type);
+  async findAllPending(createdById: string) {
+    return await this.findByStatus(createdById, 'PENDING');
   }
 
-  async findAllRejeted(createdById: string, type: AchievementQueryDto['type']) {
-    return await this.findByStatus(createdById, 'REJECTED', type);
+  async findAllRejeted(createdById: string) {
+    return await this.findByStatus(createdById, 'REJECTED');
   }
 
   async findById(achievementId: string) {
@@ -230,7 +219,7 @@ export class AchievementService {
 
     if (createdById !== achievement.createdById) {
       throw new ForbiddenException(
-        `You are not the author of this ${achievement.type.toLocaleLowerCase()}`,
+        'You are not the author of this achievement',
       );
     }
 
@@ -264,7 +253,7 @@ export class AchievementService {
     }
 
     throw new ForbiddenException(
-      `You are not the createdBy or you don't have the permission to delete this ${achievement.type.toLowerCase()}`,
+      "You are not the createdBy or you don't have the permission to delete this achievement",
     );
   }
 }
