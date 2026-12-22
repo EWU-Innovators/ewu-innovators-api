@@ -18,7 +18,8 @@ export const createAchievementSchema = z
     coverImage: z.url({ error: 'Give a valid image URL' }).optional(),
     participantIds: z
       .array(z.uuid({ error: 'Each participant ID must be a valid UUID' }))
-      .nonempty({ error: "Provide at least one participant's ID" }),
+      .optional()
+      .default([]),
     teamId: z.uuid({ error: 'Give a valid team ID' }).optional(),
     status: z
       .enum(ContentStatus, {

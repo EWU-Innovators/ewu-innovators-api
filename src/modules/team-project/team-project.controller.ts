@@ -30,8 +30,7 @@ export class TeamProjectController {
   constructor(private readonly teamProjectService: TeamProjectService) {}
 
   @Post('/')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  @UseGuards(AuthGuard)
   create(
     @Body({ schema: createTeamProjectSchema }) payload: CreateTeamProjectDto,
     @Session() session: UserSession,

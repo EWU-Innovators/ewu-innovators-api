@@ -221,6 +221,22 @@ export class TeamProjectService {
       );
     }
 
+    const createdByRole = await this.userService.getUserRole(createdById);
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+
+    if (adminRole.includes(createdByRole)) {
+      return await this.prisma.teamProject.update({
+        where: {
+          id: projectId,
+          createdById,
+        },
+        data: {
+          ...payload,
+          slug: baseSlug,
+        },
+      });
+    }
+
     return await this.prisma.teamProject.update({
       where: {
         id: projectId,
@@ -229,6 +245,8 @@ export class TeamProjectService {
       data: {
         ...payload,
         slug: baseSlug,
+        status: 'PENDING',
+        reasonForRejection: null,
       },
     });
   }

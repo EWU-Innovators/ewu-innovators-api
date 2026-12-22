@@ -30,8 +30,7 @@ export class AchievementController {
   constructor(private readonly achievementService: AchievementService) {}
 
   @Post('/')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['ADMIN', 'SUPER_ADMIN'])
+  @UseGuards(AuthGuard)
   create(
     @Body({ schema: createAchievementSchema }) payload: CreateAchievementDto,
     @Session() session: UserSession,

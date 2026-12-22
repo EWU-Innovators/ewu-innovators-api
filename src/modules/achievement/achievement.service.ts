@@ -42,6 +42,9 @@ export class AchievementService {
 
   async findAll() {
     return await this.prisma.achievement.findMany({
+      orderBy: {
+        date: 'desc',
+      },
       include: {
         createdBy: {
           select: {
@@ -61,6 +64,9 @@ export class AchievementService {
 
   async findAllPublished() {
     return await this.prisma.achievement.findMany({
+      orderBy: {
+        date: 'desc',
+      },
       where: {
         status: 'PUBLISHED',
       },
@@ -87,6 +93,9 @@ export class AchievementService {
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (adminRole.includes(createdByRole)) {
       return await this.prisma.achievement.findMany({
+      orderBy: {
+        date: 'desc',
+      },
         where: {
           status,
         },
@@ -108,6 +117,9 @@ export class AchievementService {
     }
 
     return await this.prisma.achievement.findMany({
+      orderBy: {
+        date: 'desc',
+      },
       where: {
         status,
         createdById: createdById,
@@ -223,6 +235,22 @@ export class AchievementService {
       );
     }
 
+    const createdByRole = await this.userService.getUserRole(createdById);
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+
+    if (adminRole.includes(createdByRole)) {
+      return await this.prisma.achievement.update({
+        where: {
+          id: achievementId,
+          createdById,
+        },
+        data: {
+          ...payload,
+          slug: baseSlug,
+        },
+      });
+    }
+
     return await this.prisma.achievement.update({
       where: {
         id: achievementId,
@@ -231,6 +259,8 @@ export class AchievementService {
       data: {
         ...payload,
         slug: baseSlug,
+        status: 'PENDING',
+        reasonForRejection: null,
       },
     });
   }

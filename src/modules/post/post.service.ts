@@ -42,10 +42,12 @@ export class PostService {
 
   async findAll() {
     return await this.prisma.post.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
       include: {
         author: {
           select: {
-            id: true,
             name: true,
             image: true,
             email: true,
@@ -69,13 +71,15 @@ export class PostService {
 
   async findAllPublished() {
     return await this.prisma.post.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
       where: {
         status: 'PUBLISHED',
       },
       include: {
         author: {
           select: {
-            id: true,
             name: true,
             image: true,
             email: true,
@@ -103,13 +107,15 @@ export class PostService {
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (adminRole.includes(authorRole)) {
       return await this.prisma.post.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
         where: {
           status,
         },
         include: {
           author: {
             select: {
-              id: true,
               name: true,
               image: true,
               email: true,
@@ -132,6 +138,9 @@ export class PostService {
     }
 
     return await this.prisma.post.findMany({
+      orderBy: {
+        createdAt: 'desc',
+      },
       where: {
         status,
         authorId,
@@ -139,7 +148,6 @@ export class PostService {
       include: {
         author: {
           select: {
-            id: true,
             name: true,
             image: true,
             email: true,
@@ -177,7 +185,6 @@ export class PostService {
       include: {
         author: {
           select: {
-            id: true,
             name: true,
             image: true,
             email: true,
@@ -213,7 +220,6 @@ export class PostService {
       include: {
         author: {
           select: {
-            id: true,
             name: true,
             image: true,
             email: true,
@@ -249,7 +255,6 @@ export class PostService {
       include: {
         author: {
           select: {
-            id: true,
             name: true,
             image: true,
             email: true,
