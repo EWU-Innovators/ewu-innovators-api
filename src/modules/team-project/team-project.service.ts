@@ -215,12 +215,6 @@ export class TeamProjectService {
       baseSlug = slug(payload.title);
     }
 
-    if (createdById !== project.createdById) {
-      throw new ForbiddenException(
-        'You are not the author of this team project',
-      );
-    }
-
     const createdByRole = await this.userService.getUserRole(createdById);
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
 
@@ -228,7 +222,6 @@ export class TeamProjectService {
       return await this.prisma.teamProject.update({
         where: {
           id: projectId,
-          createdById,
         },
         data: {
           ...payload,
@@ -240,7 +233,6 @@ export class TeamProjectService {
     return await this.prisma.teamProject.update({
       where: {
         id: projectId,
-        createdById,
       },
       data: {
         ...payload,

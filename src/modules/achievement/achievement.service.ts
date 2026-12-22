@@ -93,9 +93,9 @@ export class AchievementService {
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
     if (adminRole.includes(createdByRole)) {
       return await this.prisma.achievement.findMany({
-      orderBy: {
-        date: 'desc',
-      },
+        orderBy: {
+          date: 'desc',
+        },
         where: {
           status,
         },
@@ -229,12 +229,6 @@ export class AchievementService {
       baseSlug = slug(payload.title);
     }
 
-    if (createdById !== achievement.createdById) {
-      throw new ForbiddenException(
-        'You are not the author of this achievement',
-      );
-    }
-
     const createdByRole = await this.userService.getUserRole(createdById);
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
 
@@ -242,7 +236,6 @@ export class AchievementService {
       return await this.prisma.achievement.update({
         where: {
           id: achievementId,
-          createdById,
         },
         data: {
           ...payload,
@@ -254,7 +247,6 @@ export class AchievementService {
     return await this.prisma.achievement.update({
       where: {
         id: achievementId,
-        createdById,
       },
       data: {
         ...payload,
