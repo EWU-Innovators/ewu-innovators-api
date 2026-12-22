@@ -19,7 +19,7 @@ export class MailService {
 
   async sendInviteEmail(to: string, inviteUrl: string) {
     await this.transporter.sendMail({
-      from: 'EWU Innovators <onboarding@resend.dev>',
+      from: 'EWU Innovators <noreply@ewuinnovators.com>',
       to,
       subject: 'You are invited to join EWU Innovators',
       html: `
