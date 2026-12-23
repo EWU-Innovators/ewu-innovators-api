@@ -19,11 +19,6 @@ enum ContentStatus {
   REJECTED
 }
 
-enum AchievementType {
-  ACHIEVEMENT
-  PROJECT
-}
-
 enum TeamPosition {
   LEAD
   MEMBER
@@ -61,6 +56,7 @@ model User {
   teamMemberships TeamMembership[]
   posts           Post[]
   achievements    Achievement[]
+  teamProjects    TeamProject[]
   memberProjects  MemberProject[]
 
   @@unique([email])
@@ -120,9 +116,9 @@ model Verification {
 
 model Profile {
   id          String   @id @default(uuid())
-  coverImage  String?
   fullName    String
   username    String   @unique
+  coverImage  String?
   studentId   String?
   designation String?
   bio         String?  @db.Text
@@ -171,6 +167,7 @@ model Team {
 
   memberships  TeamMembership[]
   achievements Achievement[]
+  teamProjects TeamProject[]
 
   @@map("teams")
 }
@@ -222,19 +219,18 @@ model Post {
 }
 
 model Achievement {
-  id                 String          @id @default(uuid())
-  type               AchievementType @default(ACHIEVEMENT)
+  id                 String        @id @default(uuid())
   title              String
-  slug               String          @unique
-  description        String?         @db.Text
+  slug               String        @unique
+  description        String?       @db.Text
   eventName          String?
   date               DateTime?
   coverImage         String?
   participantIds     String[]
-  status             ContentStatus   @default(PENDING)
-  reasonForRejection String?         @db.Text
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  status             ContentStatus @default(PENDING)
+  reasonForRejection String?       @db.Text
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
@@ -242,8 +238,34 @@ model Achievement {
   teamId String?
   team   Team?   @relation(fields: [teamId], references: [id], onDelete: SetNull)
 
-  @@index([type, status, date])
+  @@index([status, date])
   @@map("achievements")
+}
+
+model TeamProject {
+  id                 String        @id @default(uuid())
+  title              String
+  slug               String        @unique
+  description        String?       @db.Text
+  coverImage         String?
+  liveUrl            String?
+  githubClientUrl    String?
+  githubServerUrl    String?
+  tags               String[]
+  participantIds     String[]
+  status             ContentStatus @default(PENDING)
+  reasonForRejection String?       @db.Text
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  teamId String?
+  team   Team?   @relation(fields: [teamId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("team_projects")
 }
 
 model Invitation {

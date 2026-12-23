@@ -27,16 +27,35 @@ export class TeamLeadOrAdminGuard implements CanActivate {
       return true;
     }
 
-    const specificTeamMember = await this.prisma.teamMembership.findUnique({
+    if (teamId) {
+      const specificTeamMember = await this.prisma.teamMembership.findUnique({
+        where: {
+          userId_teamId: {
+            userId,
+            teamId,
+          },
+        },
+      });
+
+      if (specificTeamMember?.position === 'LEAD') {
+        return true;
+      }
+
+      throw new ForbiddenException('You are not the LEAD of this team');
+    }
+
+    const teamLead = await this.prisma.user.findUnique({
       where: {
-        userId_teamId: {
-          userId,
-          teamId,
+        id: userId,
+        teamMemberships: {
+          some: {
+            position: 'LEAD',
+          },
         },
       },
     });
 
-    if (specificTeamMember?.position === 'LEAD') {
+    if (teamLead) {
       return true;
     }
 

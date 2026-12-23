@@ -10,7 +10,7 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
-
+  session: { expiresIn: 24 * 60 * 60 },
   advanced: {
     database: {
       generateId: 'uuid',
@@ -18,6 +18,7 @@ export const auth = betterAuth({
     // defaultCookieAttributes: {
     //   domain: '.ewuinnovators.com',
     //   sameSite: 'strict',
+    //   expires: 24 * 60 * 60 * 1000,
     // },
   },
   user: {

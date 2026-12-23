@@ -26,14 +26,14 @@ import {
   createInvitaionSchema,
   type CreateInvitationDto,
 } from './user.validation.js';
+import { TeamLeadOrAdminGuard } from '../../common/guards/team-lead-or-admin/team-lead-or-admin.guard.js';
 
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   findAll() {
     return this.userService.findAll();
   }

@@ -1,16 +1,8 @@
 import z from 'zod';
-import {
-  AchievementType,
-  ContentStatus,
-} from '../../generated/prisma/enums.js';
+import { ContentStatus } from '../../generated/prisma/enums.js';
 
 export const createAchievementSchema = z
   .object({
-    type: z
-      .enum(AchievementType, {
-        error: 'Type can be ACHIEVEMENT or PROJECT',
-      })
-      .default(AchievementType.ACHIEVEMENT),
     title: z
       .string({ error: 'Title is required' })
       .trim()
@@ -26,7 +18,8 @@ export const createAchievementSchema = z
     coverImage: z.url({ error: 'Give a valid image URL' }).optional(),
     participantIds: z
       .array(z.uuid({ error: 'Each participant ID must be a valid UUID' }))
-      .nonempty({ error: "Provide at least one participant's ID" }),
+      .optional()
+      .default([]),
     teamId: z.uuid({ error: 'Give a valid team ID' }).optional(),
     status: z
       .enum(ContentStatus, {
@@ -39,12 +32,6 @@ export const createAchievementSchema = z
 export const updateAchievementSchema = createAchievementSchema
   .omit({
     status: true,
-    type: true,
-  })
-  .extend({
-    type: z.enum(AchievementType, {
-      error: 'Type can be ACHIEVEMENT or PROJECT',
-    }),
   })
   .partial();
 
@@ -58,15 +45,6 @@ export const rejectAchievementSchema = z
   })
   .strict();
 
-export const achievementQueryShcema = z
-  .object({
-    type: z.enum(AchievementType, {
-      error: 'Type must be ACHIEVEMENT or PROJECT',
-    }),
-  })
-  .partial();
-
 export type CreateAchievementDto = z.infer<typeof createAchievementSchema>;
 export type UpdateAchievementDto = z.infer<typeof updateAchievementSchema>;
 export type RejectAchievementDto = z.infer<typeof rejectAchievementSchema>;
-export type AchievementQueryDto = z.infer<typeof achievementQueryShcema>;

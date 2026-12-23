@@ -37,6 +37,14 @@ export class TeamController {
     return this.teamService.findAll();
   }
 
+  @Get('me')
+  @UseGuards(AuthGuard)
+  findMyTeams(@Session() session: UserSession) {
+    const currentUserId = session.user.id;
+
+    return this.teamService.findMyTeams(currentUserId);
+  }
+
   @Get(':slug')
   findBySlug(@Param('slug') slug: string) {
     return this.teamService.findBySlug(slug);
