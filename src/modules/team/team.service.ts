@@ -296,10 +296,18 @@ export class TeamService {
   }
 
   async removeMember(teamId: string, userId: string, currentUserId: string) {
-    await this.findSingleTeamMemberByTeamIdAndMemberId(teamId, userId);
+    const existing = await this.findSingleTeamMemberByTeamIdAndMemberId(
+      teamId,
+      userId,
+    );
 
-    if (userId === currentUserId) {
-      throw new ForbiddenException("You can't remove yourself from the team");
+    const { role } = await this.userService.findById(currentUserId);
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+
+    if (existing.position === 'LEAD' && !adminRole.includes(role.name)) {
+      if (userId === currentUserId) {
+        throw new ForbiddenException("You can't remove yourself from the team");
+      }
     }
 
     return await this.prisma.teamMembership.delete({
@@ -324,7 +332,6 @@ export class TeamService {
     );
 
     const { role } = await this.userService.findById(currentUserId);
-
     const adminRole = ['ADMIN', 'SUPER_ADMIN'];
 
     if (existing.position === 'LEAD' && !adminRole.includes(role.name)) {

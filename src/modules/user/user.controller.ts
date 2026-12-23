@@ -33,7 +33,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
-  @UseGuards(AuthGuard)
+  @UseGuards(AuthGuard, TeamLeadOrAdminGuard)
   findAll() {
     return this.userService.findAll();
   }
