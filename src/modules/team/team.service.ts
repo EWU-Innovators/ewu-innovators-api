@@ -12,10 +12,14 @@ import {
   type CreateTeamDto,
 } from './team.validation.js';
 import { TeamPosition } from '../../generated/prisma/enums.js';
+import { UserService } from '../user/user.service.js';
 
 @Injectable()
 export class TeamService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly userService: UserService,
+  ) {}
 
   async findAll() {
     return await this.prisma.team.findMany({
@@ -33,6 +37,52 @@ export class TeamService {
             },
             joinedAt: true,
             position: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findMyTeams(currentUserId: string) {
+    return await this.prisma.team.findMany({
+      where: {
+        memberships: {
+          some: {
+            userId: currentUserId,
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        coverImage: true,
+        description: true,
+        slug: true,
+        memberships: {
+          select: {
+            id: true,
+
+            userId: true,
+            user: {
+              select: {
+                name: true,
+                email: true,
+                image: true,
+                profile: {
+                  select: {
+                    username: true,
+                  },
+                },
+                role: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+            },
+            position: true,
+            joinedAt: true,
           },
         },
       },
@@ -79,12 +129,17 @@ export class TeamService {
         memberships: {
           select: {
             id: true,
+            userId: true,
             user: {
               select: {
-                id: true,
                 name: true,
                 email: true,
                 image: true,
+                profile: {
+                  select: {
+                    username: true,
+                  },
+                },
                 role: {
                   select: {
                     id: true,
@@ -131,8 +186,6 @@ export class TeamService {
             },
           },
         },
-        position: true,
-        joinedAt: true,
       },
     });
     if (!teamAndMember) {
@@ -270,10 +323,15 @@ export class TeamService {
       userId,
     );
 
-    if (userId === currentUserId) {
-      throw new ForbiddenException("You can't change your own position");
-    }
+    const { role } = await this.userService.findById(currentUserId);
 
+    const adminRole = ['ADMIN', 'SUPER_ADMIN'];
+
+    if (existing.position === 'LEAD' && !adminRole.includes(role.name)) {
+      if (userId === currentUserId) {
+        throw new ForbiddenException("You can't change your own position");
+      }
+    }
     if (position === existing.position) {
       throw new ConflictException(
         `Team Member ${existing.user.name} is already ${position}`,
