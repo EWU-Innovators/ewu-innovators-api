@@ -11,9 +11,8 @@ A modular, production-grade RESTful backend for the **EWU Innovators Digital Pla
 - **Content & Achievements Hub:** Provide a moderated publishing pipeline for club announcements, technical articles, competition awards, and flagship team projects.
 - **Security-First Operations:** Enforce live database role verification and strict ownership boundaries across all administrative and member actions.
 
-> **Documentation & API Testing:**
+> **Documentation:**
 > - [Module & Logic Documentation (PDF)](./docs/project-documentation.pdf)
-> - [Postman Collection (Exported & Tested)](./docs/EWU%20Innovators.postman_collection.json) — Import into Postman to test all endpoints locally.
 
 ---
 
@@ -42,9 +41,19 @@ A modular, production-grade RESTful backend for the **EWU Innovators Digital Pla
 
 ---
 
-## Database ERD
+## Architecture & Diagrams
 
+### System Design
+![EWU Innovators System Design](./docs/system-design.svg)
+
+### Database ERD
 ![EWU Innovators Database ERD](./docs/erd.svg)
+
+### RBAC Flow
+![EWU Innovators RBAC Flow](./docs/rbac.svg)
+
+### Invite-Only Sign-Up Flow
+![EWU Innovators Sign-Up Flow](./docs/sign-up-flow.svg)
 
 ---
 
