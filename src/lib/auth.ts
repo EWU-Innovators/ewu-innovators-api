@@ -14,6 +14,10 @@ export const auth = betterAuth({
     'https://dev.ewuinnovators.com',
     'http://localhost:3000',
   ],
+  rateLimit: {
+    window: 60,
+    max: 30,
+  },
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
