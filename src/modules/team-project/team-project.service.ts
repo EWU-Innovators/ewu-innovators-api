@@ -151,10 +151,10 @@ export class TeamProjectService {
     return project;
   }
 
-  async getPublishedTeamProjectById(projectId: string) {
+  async getPublishedTeamProjectBySlug(slug: string) {
     const project = await this.prisma.teamProject.findUnique({
       where: {
-        id: projectId,
+        slug,
         status: 'PUBLISHED',
       },
     });

@@ -162,10 +162,10 @@ export class AchievementService {
     return achievement;
   }
 
-  async getPublishedAchievementById(achievementId: string) {
+  async getPublishedAchievementBySlug(slug: string) {
     const achievement = await this.prisma.achievement.findUnique({
       where: {
-        id: achievementId,
+        slug,
         status: 'PUBLISHED',
       },
     });
