@@ -65,9 +65,9 @@ export class TeamProjectController {
     return this.teamProjectService.findAllRejected(createdById);
   }
 
-  @Get('published/:id')
-  getPublishedTeamProjectById(@Param('id') projectId: string) {
-    return this.teamProjectService.getPublishedTeamProjectById(projectId);
+  @Get('published/:slug')
+  getPublishedTeamProjectBySlug(@Param('slug') slug: string) {
+    return this.teamProjectService.getPublishedTeamProjectBySlug(slug);
   }
 
   @Get(':id')

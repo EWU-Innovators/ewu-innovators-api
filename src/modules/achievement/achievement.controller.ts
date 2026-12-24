@@ -65,9 +65,9 @@ export class AchievementController {
     return this.achievementService.findAllRejeted(createdById);
   }
 
-  @Get('published/:id')
-  getPublishedAchievementById(@Param('id') achievementId: string) {
-    return this.achievementService.getPublishedAchievementById(achievementId);
+  @Get('published/:slug')
+  getPublishedAchievementBySlug(@Param('slug') slug: string) {
+    return this.achievementService.getPublishedAchievementBySlug(slug);
   }
 
   @Get(':id')
