@@ -3,23 +3,34 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { prisma } from './prisma.js';
 import slug from 'slug';
 
+const isProd = process.env.NODE_ENV === 'production';
+
 export const auth = betterAuth({
   appName: 'EWU Innovators',
   basePath: '/api/v1/auth',
-  trustedOrigins: ['http://localhost:3000'],
+  trustedOrigins: [
+    'https://ewuinnovators.com',
+    'https://www.ewuinnovators.com',
+    'https://dev.ewuinnovators.com',
+    'http://localhost:3000',
+  ],
   database: prismaAdapter(prisma, {
     provider: 'postgresql',
   }),
-  session: { expiresIn: 24 * 60 * 60 },
+  session: { expiresIn: 2 * 24 * 60 * 60 },
   advanced: {
     database: {
       generateId: 'uuid',
     },
-    // defaultCookieAttributes: {
-    //   domain: '.ewuinnovators.com',
-    //   sameSite: 'strict',
-    //   expires: 24 * 60 * 60 * 1000,
-    // },
+    useSecureCookies: isProd,
+    crossSubDomainCookies: {
+      enabled: isProd,
+      domain: isProd ? '.ewuinnovators.com' : undefined,
+    },
+    defaultCookieAttributes: {
+      sameSite: 'lax',
+      secure: isProd,
+    },
   },
   user: {
     additionalFields: {

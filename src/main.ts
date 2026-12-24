@@ -8,7 +8,7 @@ async function bootstrap() {
     bodyParser: false,
   });
   // Prefix
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('v1');
 
   // CORS
   app.enableCors({
