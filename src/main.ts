@@ -2,13 +2,14 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ResponseInterceptor } from './common/interceptors/response/response.interceptor.js';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });
   // Prefix
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('v1');
 
   // CORS
   app.enableCors({
@@ -26,6 +27,8 @@ async function bootstrap() {
 
   // Pipe
   app.useGlobalPipes(new StandardSchemaValidationPipe());
+
+  app.set('trust proxy', 2);
 
   await app.listen(process.env.PORT ?? 5000);
 }
