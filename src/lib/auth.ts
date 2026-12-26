@@ -1,7 +1,11 @@
 import { betterAuth } from 'better-auth';
+import { emailOTP } from 'better-auth/plugins';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { prisma } from './prisma.js';
+import { MailService } from '../modules/mail/mail.service.js';
 import slug from 'slug';
+
+const mailService = new MailService();
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -102,5 +106,14 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
   },
+  plugins: [
+    emailOTP({
+      sendVerificationOnSignUp: true,
+      async sendVerificationOTP({ email, otp, type }) {
+        await mailService.sendOtpEmail(email, otp, type);
+      },
+    }),
+  ],
 });

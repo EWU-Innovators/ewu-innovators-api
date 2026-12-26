@@ -68,4 +68,50 @@ export class MailService {
       throw new Error(`Resend API error (${res.status}): ${details}`);
     }
   }
+
+  async sendOtpEmail(to: string, otp: string, type: string) {
+    if (!this.apiKey) {
+      throw new Error('Missing RESEND_API_KEY');
+    }
+
+    const subject =
+      type === 'forget-password'
+        ? 'Reset your EWU Innovators password'
+        : 'Verify your EWU Innovators email';
+
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: this.from,
+        to,
+        subject,
+        html: `
+          <div style="background-color: #f4f6f9; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);">
+              <div style="background-color: #0f172a; padding: 24px 32px; text-align: center;">
+                <h1 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 600;">EWU Innovators</h1>
+              </div>
+              <div style="padding: 32px; color: #334155; line-height: 1.6;">
+                <h2 style="margin: 0 0 16px; color: #0f172a; font-size: 18px; font-weight: 600;">Your Verification Code</h2>
+                <p style="margin: 0 0 16px; font-size: 15px;">Use the following OTP code to complete your verification:</p>
+                <div style="background-color: #f1f5f9; border-radius: 6px; padding: 16px; text-align: center; font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #0f172a; margin: 24px 0;">
+                  ${otp}
+                </div>
+                <p style="margin: 0; font-size: 13px; color: #64748b;">This code will expire shortly. If you didn't request this, you can safely ignore this email.</p>
+              </div>
+            </div>
+          </div>
+        `,
+      }),
+    });
+
+    if (!res.ok) {
+      const details = await res.text().catch(() => '');
+      throw new Error(`Resend API error (${res.status}): ${details}`);
+    }
+  }
 }
