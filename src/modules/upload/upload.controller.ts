@@ -82,8 +82,7 @@ export class UploadController {
   }
 
   @Post('team-project-image')
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(['SUPER_ADMIN', 'ADMIN'])
+  @UseGuards(AuthGuard)
   @UseInterceptors(FileInterceptor('file'))
   async uploadTeamProjectImage(@UploadedFile() file: Express.Multer.File) {
     return await this.cloudinaryService.uploadTeamProjectImage(file);
